@@ -12,15 +12,47 @@ interface Goal {
   savedPaise: number;
 }
 
+interface Budget {
+  id: string;
+  category: string;
+  monthly_limit_paise: number;
+}
+
+interface Expense {
+  category: string;
+  amount_paise: number;
+  occurred_at: string;
+}
+
+const CATEGORIES = ["work", "groceries", "food", "transport", "other"] as const;
+
 export default function SavingsPage() {
   const [goals, setGoals] = useState<Goal[] | null>(null);
   const [name, setName] = useState("");
   const [target, setTarget] = useState("");
+  const [budgets, setBudgets] = useState<Budget[] | null>(null);
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [budgetCategory, setBudgetCategory] = useState<string>("work");
+  const [budgetLimit, setBudgetLimit] = useState("");
 
   function load() {
     api<{ goals: Goal[] }>("/api/savings/goals").then((r) => setGoals(r.goals));
+    api<{ budgets: Budget[] }>("/api/budgets").then((r) => setBudgets(r.budgets));
+    api<{ expenses: Expense[] }>("/api/expenses").then((r) => setExpenses(r.expenses));
   }
   useEffect(load, []);
+
+  async function createBudget(e: React.FormEvent) {
+    e.preventDefault();
+    await api("/api/budgets", { method: "POST", body: JSON.stringify({ category: budgetCategory, monthlyLimitPaise: rupeesToPaise(Number(budgetLimit)) }) });
+    setBudgetLimit("");
+    load();
+  }
+
+  const thisMonth = new Date().toISOString().slice(0, 7);
+  function spentThisMonth(category: string): number {
+    return expenses.filter((e) => e.category === category && e.occurred_at.slice(0, 7) === thisMonth).reduce((sum, e) => sum + e.amount_paise, 0);
+  }
 
   async function createGoal(e: React.FormEvent) {
     e.preventDefault();
@@ -74,6 +106,54 @@ export default function SavingsPage() {
             })}
           </div>
         )}
+
+        <div>
+          <h2 className="mb-2 font-display text-lg font-semibold text-ink">Budgets</h2>
+          <Card className="mb-3">
+            <form onSubmit={createBudget} className="flex gap-2">
+              <select value={budgetCategory} onChange={(e) => setBudgetCategory(e.target.value)} className="rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm capitalize">
+                {CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="number"
+                value={budgetLimit}
+                onChange={(e) => setBudgetLimit(e.target.value)}
+                placeholder="Monthly limit ₹"
+                className="flex-1 rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm"
+              />
+              <Button disabled={!budgetLimit}>Add</Button>
+            </form>
+          </Card>
+
+          {!budgets || budgets.length === 0 ? (
+            <EmptyState title="No budgets set" body="Set a monthly limit per category to track overspending." />
+          ) : (
+            <div className="space-y-3">
+              {budgets.map((b) => {
+                const spent = spentThisMonth(b.category);
+                const pct = Math.min(100, Math.round((spent / b.monthly_limit_paise) * 100));
+                const over = spent > b.monthly_limit_paise;
+                return (
+                  <Card key={b.id}>
+                    <div className="flex items-center justify-between">
+                      <p className="font-medium capitalize text-ink">{b.category}</p>
+                      <p className={`text-sm ${over ? "text-danger" : "text-ink-soft"}`}>
+                        {formatPaise(spent)} / {formatPaise(b.monthly_limit_paise)}
+                      </p>
+                    </div>
+                    <div className="mt-2 h-2 rounded-full bg-sage">
+                      <div className={`h-2 rounded-full ${over ? "bg-danger" : "bg-emerald"}`} style={{ width: `${pct}%` }} />
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

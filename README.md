@@ -109,7 +109,7 @@ built, ⬜ not built.
 | 8 | Promise Drift Detector | ✅ | `src/lib/drift.ts:rateDiscrepancyPaise`, `/disputes` page, `test/unit/demo-math.test.ts` (exact ₹120 case), e2e step 5 |
 | 9 | Hisaab Milao | ✅ | `src/lib/drift.ts:paymentDiscrepancyPaise`, `/disputes` page, exact ₹100 case tested, e2e step 6 |
 | 10 | Expense management (voice-recorded, categories, history, insights) | ✅ | `src/lib/repo/expenses.ts`, `/expenses` page, voice `expense` intent, e2e step 8 |
-| 11 | Savings and budgeting | 🟡 | `src/lib/repo/savings.ts`, `/savings` page (goals + contributions). Budgets have a working API (`/api/budgets`) but no dedicated UI page yet |
+| 11 | Savings and budgeting | ✅ | `src/lib/repo/savings.ts`, `/savings` page — goals + contributions, and per-category monthly budgets with current-month spend tracked from real expense data |
 | 12 | True Earnings | ✅ | `src/lib/insights.ts:trueEarnings`, `/insights` page, exact ₹71.25/hr case in `test/unit/demo-math.test.ts` and e2e |
 | 13 | Fair Rate Calculator (both profitability estimate and target-rate modes) | ✅ | `src/lib/insights.ts:estimateProfitability` / `requiredPieceRatePaise`, both modes on `/insights` |
 | 14 | Receipt OCR | ⬜ | Not attempted — scoped out under deadline rather than shipped half-working |
