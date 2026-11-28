@@ -24,7 +24,10 @@ Priorities per hackathon spec: P0 must be complete+tested before P1/P2.
       container restart via the named volume. Native better-sqlite3 binding
       is copied from the `deps` stage (not traced by Next's standalone
       output) so builder-host architecture can't cause a mismatch.
-- [ ] Playwright e2e of the full mandatory demo script end-to-end.
+- [x] Playwright e2e of the full mandatory demo script end-to-end — drives
+      the real UI (typed fallback, no mic in headless Chromium) across two
+      browser contexts (worker + contractor), asserts every number from the
+      spec. Passes deterministically (verified 4 consecutive runs).
 - [ ] README with setup/deploy instructions + requirements traceability
       matrix with actual evidence (not just checkboxes).
 

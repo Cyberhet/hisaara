@@ -43,13 +43,19 @@ export function VoiceMic({
 }) {
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState("");
-  const [supported] = useState(() => Boolean(getSpeechRecognitionCtor()));
+  // Starts true on both server and client so hydration never mismatches —
+  // browser feature detection can only safely run after mount, in the
+  // effect below, which corrects this if speech recognition is absent.
+  const [supported, setSupported] = useState(true);
   const [typed, setTyped] = useState("");
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
 
   useEffect(() => {
     const Ctor = getSpeechRecognitionCtor();
-    if (!Ctor) return;
+    if (!Ctor) {
+      setSupported(false);
+      return;
+    }
     const recognition = new Ctor();
     recognition.lang = LANG_MAP[language] ?? "en-IN";
     recognition.continuous = false;

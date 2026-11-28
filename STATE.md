@@ -25,6 +25,25 @@ Last updated: 2026-11-29
   (₹720 agreement → ₹630 earned → ₹330 outstanding → ₹120 rate discrepancy →
   ₹100 payment discrepancy → ₹0 after settlement → ₹71.25/hr effective).
 
+## Fixed bugs worth remembering
+- `VoiceMic`'s speech-recognition support detection caused a real SSR/CSR
+  hydration mismatch (lazy `useState(() => Boolean(window...))` differs by
+  definition between server and browser). Fixed: always start `supported =
+  true` on both sides, correct it in the existing mount effect. Any future
+  browser-feature-detection state must follow this pattern, never branch
+  initial render on `typeof window`.
+- `middleware.ts` → renamed to `proxy.ts` (Next 16 convention). Also fixed a
+  real crash: Edge runtime doesn't support `node:crypto`; `proxy.ts` is
+  Node-runtime by default in Next 16 so this is no longer an issue, but
+  don't reintroduce a `middleware.ts` file.
+- Playwright e2e test initially looked like it had found an app bug (clicks
+  fired back-to-back weren't completing their POSTs), but the actual cause
+  was the test's own `speak()` helper returning before the
+  `/api/voice/parse` round trip (and its render) finished, so the next
+  click raced a stale DOM. Fixed in the test by waiting for that response.
+  No app code changed for this one — worth remembering so it's not
+  "fixed" twice.
+
 ## Not started yet
 - Repo layer for agreements/payments/deliveries/claims/corrections/
   notifications/expenses/savings/budgets.
