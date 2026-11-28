@@ -13,6 +13,8 @@
     "db:reset": "rm -f data/hisaara.db data/hisaara.db-wal data/hisaara.db-shm"
   },
   "dependencies": {
+    "@fontsource/fraunces": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
     "better-sqlite3": "^13.2.0",
     "next": "16.4.6",
     "qrcode": "^1.5.4",

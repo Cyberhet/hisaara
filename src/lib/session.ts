@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { WORKER_COOKIE } from "@/middleware";
+import { WORKER_COOKIE } from "@/proxy";
 import { getWorker } from "@/lib/repo/workers";
 
 /** The middleware guarantees this cookie is set before any route handler runs. */

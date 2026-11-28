@@ -1,26 +1,93 @@
 @import "tailwindcss";
+@import "@fontsource/fraunces/400.css";
+@import "@fontsource/fraunces/500.css";
+@import "@fontsource/fraunces/600.css";
+@import "@fontsource/fraunces/600-italic.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-ivory: #faf7f0;
+  --color-ivory-deep: #f1ebdf;
+  --color-emerald: #175e48;
+  --color-emerald-dark: #0e4433;
+  --color-emerald-soft: #2a7a5f;
+  --color-sage: #cfe3d5;
+  --color-sage-deep: #b7d4bf;
+  --color-ink: #202b25;
+  --color-ink-soft: #526055;
+  --color-gold: #c08a3e;
+  --color-gold-soft: #e4c896;
+  --color-danger: #a8402f;
+  --color-danger-soft: #f3ddd6;
+  --color-warning: #92661d;
+  --color-warning-soft: #f1e3c4;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ivory: var(--color-ivory);
+  --color-ivory-deep: var(--color-ivory-deep);
+  --color-emerald: var(--color-emerald);
+  --color-emerald-dark: var(--color-emerald-dark);
+  --color-emerald-soft: var(--color-emerald-soft);
+  --color-sage: var(--color-sage);
+  --color-sage-deep: var(--color-sage-deep);
+  --color-ink: var(--color-ink);
+  --color-ink-soft: var(--color-ink-soft);
+  --color-gold: var(--color-gold);
+  --color-gold-soft: var(--color-gold-soft);
+  --color-danger: var(--color-danger);
+  --color-danger-soft: var(--color-danger-soft);
+  --color-warning: var(--color-warning);
+  --color-warning-soft: var(--color-warning-soft);
+  --font-display: "Fraunces", "Georgia", serif;
+  --font-sans: "Inter", system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: rgb(32 43 37 / 0.1);
+}
+
+html {
+  background: var(--color-ivory);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ivory);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+}
+
+@keyframes mic-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgb(23 94 72 / 0.25); }
+  50% { transform: scale(1.04); box-shadow: 0 0 0 14px rgb(23 94 72 / 0); }
+}
+
+@keyframes mic-wave {
+  0%, 100% { height: 0.4rem; }
+  50% { height: 1.6rem; }
+}
+
+.animate-mic-pulse {
+  animation: mic-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-rise-in {
+  animation: rise-in 0.35s ease-out both;
+}
+
+::selection {
+  background: var(--color-sage-deep);
 }

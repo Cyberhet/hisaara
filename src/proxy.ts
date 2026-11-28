@@ -5,7 +5,7 @@ export const WORKER_COOKIE = "hisaara_worker";
 
 // Assigns every browser its own worker id so demo sessions never collide,
 // without requiring a login step before the voice flow can be used.
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const existing = req.cookies.get(WORKER_COOKIE)?.value;
   if (existing) return NextResponse.next();
 
