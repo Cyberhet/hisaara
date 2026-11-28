@@ -1,6 +1,7 @@
 import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
+import { SCHEMA_SQL } from "@/lib/schema";
 
 const DATA_DIR = process.env.HISAARA_DATA_DIR || path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, process.env.NODE_ENV === "test" ? "hisaara.test.db" : "hisaara.db");
@@ -14,8 +15,7 @@ function createConnection(): Database.Database {
   const db = new Database(DB_PATH);
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
-  const schema = fs.readFileSync(path.join(process.cwd(), "src/lib/schema.sql"), "utf-8");
-  db.exec(schema);
+  db.exec(SCHEMA_SQL);
   return db;
 }
 

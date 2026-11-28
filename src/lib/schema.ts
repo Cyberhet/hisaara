@@ -1,3 +1,10 @@
+/** HISAARA persistent schema, as a string so it ships with every build
+ * output (standalone/serverless/Docker) without relying on a loose .sql
+ * file being present on disk at runtime. Money always stored as integer
+ * paise. Corrections and conflicting claims are append-only: originals
+ * are never overwritten, only superseded, so disputes can be reconciled
+ * with evidence. */
+export const SCHEMA_SQL = `
 -- HISAARA persistent schema. Money always stored as integer paise.
 -- Corrections and conflicting claims are append-only: originals are never
 -- overwritten, only superseded, so disputes can be reconciled with evidence.
@@ -175,3 +182,4 @@ CREATE TABLE IF NOT EXISTS idempotency_keys (
   response_json TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+`;

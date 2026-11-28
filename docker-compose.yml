@@ -1,0 +1,11 @@
+services:
+  hisaara:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - hisaara_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  hisaara_data:
