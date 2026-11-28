@@ -1,36 +1,140 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Hisaara
 
-## Getting Started
+*Every Promise, Remembered.*
 
-First, run the development server:
+A voice-first work and financial management platform for India's informal
+workers — home-based stitching, embroidery and packing workers who receive
+verbal work agreements, manage multiple contractors, and need to track
+partial payments, outstanding balances and disputes without paperwork.
+
+Built for the Wispr × Scaler Hackathon by **Team Caffeinating**.
+
+## Quick start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+docker compose up
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open **http://localhost:3000**. No `.env` file, API keys, or signup is
+required — the app persists to a local SQLite file and every browser gets
+its own isolated session via a cookie set on first visit.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To run it without Docker:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run dev
+```
 
-## Learn More
+## Try the mandatory demo script yourself
 
-To learn more about Next.js, take a look at the following resources:
+1. Open the app, onboard with any name.
+2. Go to **Speak**, type (or say, with a real microphone):
+   `Rafiq bhai ne 40 kurte diye, 18 rupaye ek ka.` → confirm the ₹720 agreement.
+3. Open **Work**, copy the share link, open it in a private/incognito tab
+   (simulating the contractor, no login) and acknowledge it.
+4. Back in **Speak**: `35 kurte de diye, 300 rupaye mile.` → confirm both
+   the delivery and the payment. Outstanding becomes ₹330.
+5. `Usne 15 rupaye ek ka bola tha.` → "Log rate claim" → check **Hisaab
+   Milao** (the Disputes page): ₹120 discrepancy, original rate untouched.
+6. `400 rupaye mile.` → "Log as a conflicting claim" → ₹100 discrepancy.
+7. `330 rupaye mile.` → "Record as payment received" → outstanding is ₹0.
+   Open the share link again to independently acknowledge the payment and
+   view its receipt.
+8. `60 rupaye kaam ka kharcha, 120 rupaye grocery aur aath ghante kaam.` →
+   confirm the two expenses and the hours → **Insights** shows ₹71.25/hr
+   effective earnings.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+This exact sequence is also automated end-to-end in
+`test/e2e/demo-script.spec.ts` (see Testing below).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Architecture
 
-## Deploy on Vercel
+- **Next.js 16 (App Router) + TypeScript + Tailwind v4.** `cacheComponents`
+  is deliberately off — everything here is dynamic, DB-backed state.
+- **SQLite via `better-sqlite3`** — synchronous, no server process, one
+  file (`src/lib/schema.ts`) defines the whole schema. Money is always
+  stored as **integer paise**, never floats.
+- **No login.** A cookie set by `src/proxy.ts` on first visit gives each
+  browser its own isolated worker identity — this is also how "isolated
+  demo sessions" are satisfied without extra setup.
+- **No LLM / third-party AI provider.** Voice transcripts are parsed by a
+  deterministic, rule-based, auditable parser
+  (`src/lib/parser.ts` + `src/lib/numberWords.ts`) covering Hindi, Hinglish,
+  English, and a basic Gujarati keyword set. The parser only ever produces
+  a *proposal* — nothing is written to the database until the user
+  explicitly confirms it on screen (and the app speaks the result back via
+  the Web Speech Synthesis API).
+- **Contractors never need an account.** Each agreement has an unguessable
+  `share_token`; each payment has an unguessable `receipt_token`. Both are
+  server-authorized per-request, independent of the worker's session.
+- **Promise Drift / Hisaab Milao never overwrite history.** A conflicting
+  rate or payment claim is stored *alongside* the original and diffed
+  (`src/lib/drift.ts`) — the agreement's original terms are only ever
+  changed through an explicit, logged correction.
+- Repo/data-access code lives in `src/lib/repo/*.ts`; route handlers in
+  `src/app/api/**/route.ts` stay thin (validate with zod, call a repo
+  function, return JSON) — the same routes serve the authenticated worker
+  app, the public contractor share link, and the public receipt page.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+See `AGENTS.md` for conventions and `STATE.md` / `TASKS.md` for what's
+actually built versus stubbed.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Testing
+
+```bash
+npm test          # vitest — parser + money math, exact demo-script numbers
+npm run test:e2e  # playwright — full demo script through the real UI
+```
+
+Both suites are green as of this commit. The e2e test drives two separate
+browser contexts (worker + contractor) through the real app, using the
+typed-text fallback in place of a microphone (headless Chromium has none),
+and asserts every number in the mandatory demo script.
+
+## Requirements traceability
+
+Evidence-based, not just checkboxes — ✅ built & verified, 🟡 partially
+built, ⬜ not built.
+
+| # | Required feature | Status | Evidence |
+|---|---|---|---|
+| 1 | Voice engine (real mic, Hindi/Hinglish/English, Gujarati *where supported*, transcription, structured extraction, spoken confirmation, typed fallback) | 🟡 | `src/components/VoiceMic.tsx` (Web Speech API `SpeechRecognition`/`SpeechSynthesis`, real microphone capture, typed fallback always visible), `src/lib/parser.ts` (deterministic extraction), `test/unit/parser.test.ts`. Gujarati support is a small keyword set, not full coverage. **Conversational clarification is the weakest part** — unrecognized clauses are surfaced for retyping, not a multi-turn dialogue. |
+| 2 | Living Promise (voice→agreement, shareable link, contractor ack/correct without install) | ✅ | `src/lib/repo/agreements.ts:createAgreement`, `src/app/share/[token]/page.tsx`, e2e test steps 2–3 |
+| 3 | Work Fingerprint (chronological history) | ✅ | `agreement_events` table, `src/components/Timeline.tsx`, `src/lib/eventText.ts` |
+| 4 | Payment management (partial/advance, requests, UPI QR, cash ack) | ✅ | `src/app/money/[id]/page.tsx`, `src/lib/upi.ts`, `src/components/QrCode.tsx` |
+| 5 | Digital receipts (shareable, downloadable-via-link, verification QR, status tiers) | 🟡 | `src/app/receipts/[token]/page.tsx`. Worker-recorded and mutually-acknowledged tiers are real; `provider_verified` exists as a schema value but nothing currently sets it — no payment-provider webhook was built (correctly out of scope: spec forbids treating a QR scan/click as proof of payment) |
+| 6 | WhatsApp (real prefilled links, not simulated) | ✅ | `src/lib/whatsapp.ts`, wired into `/work/[id]` and `/money/[id]` — real `wa.me` links, user taps Send themselves |
+| 7 | Notifications (persistent center, ack/payment/dispute alerts) | ✅ | `src/lib/repo/notifications.ts`, `/notifications` page. Delivery-deadline reminders are not built (no deadline field exists yet) |
+| 8 | Promise Drift Detector | ✅ | `src/lib/drift.ts:rateDiscrepancyPaise`, `/disputes` page, `test/unit/demo-math.test.ts` (exact ₹120 case), e2e step 5 |
+| 9 | Hisaab Milao | ✅ | `src/lib/drift.ts:paymentDiscrepancyPaise`, `/disputes` page, exact ₹100 case tested, e2e step 6 |
+| 10 | Expense management (voice-recorded, categories, history, insights) | ✅ | `src/lib/repo/expenses.ts`, `/expenses` page, voice `expense` intent, e2e step 8 |
+| 11 | Savings and budgeting | 🟡 | `src/lib/repo/savings.ts`, `/savings` page (goals + contributions). Budgets have a working API (`/api/budgets`) but no dedicated UI page yet |
+| 12 | True Earnings | ✅ | `src/lib/insights.ts:trueEarnings`, `/insights` page, exact ₹71.25/hr case in `test/unit/demo-math.test.ts` and e2e |
+| 13 | Fair Rate Calculator (both profitability estimate and target-rate modes) | ✅ | `src/lib/insights.ts:estimateProfitability` / `requiredPieceRatePaise`, both modes on `/insights` |
+| 14 | Receipt OCR | ⬜ | Not attempted — scoped out under deadline rather than shipped half-working |
+| 15 | WhatsApp import (paste message → proposal) | ⬜ | Not built |
+| 16 | Work management (delivery progress, deadlines, contractor summaries, pending tasks) | 🟡 | Delivery progress and per-agreement outstanding are real (`/work`); there is no deadline field or a dedicated contractor-rollup view |
+| 17 | Financial voice assistant | 🟡 | The `balance_query` voice intent answers "how much is outstanding" from real stored data (spoken back via TTS) — it does not yet handle arbitrary natural-language financial questions |
+
+| Hackathon requirement | Status | Evidence |
+|---|---|---|
+| Public GitHub repository | ⬜ | Not pushed anywhere yet — pending explicit authorization (publishing publicly is an irreversible, visible action this project's own instructions require asking about first) |
+| ≥300 lines of original code | ✅ | ~4,400 lines across `src/` (app + lib), ~230 lines of tests, 32 API routes, 16 pages — `find src -name "*.ts*" \| xargs wc -l` |
+| Dockerfile + docker-compose.yml | ✅ | `Dockerfile`, `docker-compose.yml` |
+| `docker compose up` starts the app | ✅ | Verified manually: container boots, full demo sequence reproduced via the exposed port, data persists across a container restart via the named volume |
+| Exposes the actual port | ✅ | `3000:3000` in `docker-compose.yml` |
+| Main screen loads with no API keys/.env | ✅ | Verified — `.env.example` documents that nothing is required |
+| `.env.example` documents every env var | ✅ | `.env.example` — only optional vars exist, all documented |
+| Genuine voice input (not simulated) | ✅ | Real `SpeechRecognition` against the device microphone in `VoiceMic.tsx`; e2e tests use the always-present typed fallback only because headless Chromium has no microphone hardware, not because voice is faked |
+| YouTube demo ≤3 min | ⬜ | Not recorded — needs a human to actually perform the demo on camera |
+| Pitch deck (problem/solution/market/dependencies/risk/GTM) | ⬜ | Not drafted — needs real market/business input, not fabricated content |
+| Public deployment (bonus) | ⬜ | Not deployed |
+
+## What's deliberately not built
+
+- Automated WhatsApp Business integration, verified payment-provider
+  webhooks, background push notifications, offline speech — all explicitly
+  P2 in the spec.
+- Anything that would require fabricating test results, market research,
+  or deployment claims that aren't true yet.
