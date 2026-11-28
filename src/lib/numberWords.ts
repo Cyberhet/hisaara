@@ -1,0 +1,41 @@
+/** Small deterministic number-word table so the parser accepts spoken words,
+ * not only digits, across English, Hindi/Hinglish and basic Gujarati. */
+const WORDS: Record<string, number> = {
+  zero: 0, ek: 1, one: 1, do: 2, two: 2, teen: 3, three: 3, char: 4, chaar: 4, four: 4,
+  paanch: 5, panch: 5, five: 5, che: 6, chhe: 6, six: 6, saat: 7, sat: 7, seven: 7,
+  aath: 8, eight: 8, nau: 9, nine: 9, dus: 10, das: 10, ten: 10,
+  gyarah: 11, eleven: 11, barah: 12, twelve: 12, terah: 13, thirteen: 13,
+  chaudah: 14, fourteen: 14, pandrah: 15, fifteen: 15, solah: 16, sixteen: 16,
+  satrah: 17, seventeen: 17, atharah: 18, eighteen: 18, unnees: 19, nineteen: 19,
+  bees: 20, twenty: 20, tees: 30, thirty: 30, chalis: 40, forty: 40,
+  pachas: 50, fifty: 50, saath: 60, sixty: 60, sattar: 70, seventy: 70,
+  assi: 80, eighty: 80, nabbe: 90, ninety: 90, sau: 100, hundred: 100,
+  // Gujarati (romanized, basic set) — be/trann overlap safely with no Hindi word above.
+  be: 2, trann: 3,
+};
+
+export function wordToNumber(word: string): number | null {
+  const w = word.trim().toLowerCase();
+  if (/^\d+(\.\d+)?$/.test(w)) return parseFloat(w);
+  return w in WORDS ? WORDS[w] : null;
+}
+
+/** Finds the first number (digit or word) in a clause, returning value + matched span. */
+export function extractFirstNumber(text: string): { value: number; index: number; length: number } | null {
+  const digitMatch = text.match(/\d+(\.\d+)?/);
+  if (digitMatch && digitMatch.index !== undefined) {
+    return { value: parseFloat(digitMatch[0]), index: digitMatch.index, length: digitMatch[0].length };
+  }
+  const tokens = text.split(/\s+/);
+  let cursor = 0;
+  for (const token of tokens) {
+    const clean = token.replace(/[^a-zA-Z]/g, "");
+    const n = wordToNumber(clean);
+    if (n !== null) {
+      const index = text.indexOf(token, cursor);
+      return { value: n, index, length: token.length };
+    }
+    cursor += token.length + 1;
+  }
+  return null;
+}
