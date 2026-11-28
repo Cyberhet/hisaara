@@ -19,6 +19,14 @@ interface SpeechRecognitionEventLike {
 
 const LANG_MAP: Record<string, string> = { "hi-en": "hi-IN", hi: "hi-IN", gu: "gu-IN", en: "en-IN" };
 
+function getSpeechRecognitionCtor(): (new () => SpeechRecognitionLike) | undefined {
+  if (typeof window === "undefined") return undefined;
+  return (
+    (window as unknown as { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike })
+      .SpeechRecognition ?? (window as unknown as { webkitSpeechRecognition?: new () => SpeechRecognitionLike }).webkitSpeechRecognition
+  );
+}
+
 export function speak(text: string, language = "hi-en") {
   if (typeof window === "undefined" || !window.speechSynthesis) return;
   const utterance = new SpeechSynthesisUtterance(text);
@@ -35,18 +43,13 @@ export function VoiceMic({
 }) {
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState("");
-  const [supported, setSupported] = useState(true);
+  const [supported] = useState(() => Boolean(getSpeechRecognitionCtor()));
   const [typed, setTyped] = useState("");
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
 
   useEffect(() => {
-    const Ctor =
-      (window as unknown as { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike })
-        .SpeechRecognition ?? (window as unknown as { webkitSpeechRecognition?: new () => SpeechRecognitionLike }).webkitSpeechRecognition;
-    if (!Ctor) {
-      setSupported(false);
-      return;
-    }
+    const Ctor = getSpeechRecognitionCtor();
+    if (!Ctor) return;
     const recognition = new Ctor();
     recognition.lang = LANG_MAP[language] ?? "en-IN";
     recognition.continuous = false;

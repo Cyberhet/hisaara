@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { estimateProfitability, requiredPieceRatePaise } from "@/lib/insights";
-import { parseBody } from "@/lib/api";
 import { fairRateEstimateSchema, fairRateTargetSchema } from "@/lib/validation";
 
 // Pure calculator — no DB, no session needed. Two modes selected by `mode`.

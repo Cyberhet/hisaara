@@ -53,7 +53,7 @@ export default function AgreementDetailPage() {
   }, [id]);
 
   useEffect(() => {
-    load();
+    void load();
   }, [load]);
 
   if (!detail) {

@@ -6,7 +6,6 @@ const DATA_DIR = process.env.HISAARA_DATA_DIR || path.join(process.cwd(), "data"
 const DB_PATH = path.join(DATA_DIR, process.env.NODE_ENV === "test" ? "hisaara.test.db" : "hisaara.db");
 
 declare global {
-  // eslint-disable-next-line no-var
   var __hisaaraDb: Database.Database | undefined;
 }
 
