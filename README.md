@@ -99,13 +99,13 @@ built, ⬜ not built.
 
 | # | Required feature | Status | Evidence |
 |---|---|---|---|
-| 1 | Voice engine (real mic, Hindi/Hinglish/English, Gujarati *where supported*, transcription, structured extraction, spoken confirmation, typed fallback) | 🟡 | `src/components/VoiceMic.tsx` (Web Speech API `SpeechRecognition`/`SpeechSynthesis`, real microphone capture, typed fallback always visible), `src/lib/parser.ts` (deterministic extraction), `test/unit/parser.test.ts`. Gujarati support is a small keyword set, not full coverage. **Conversational clarification is the weakest part** — unrecognized clauses are surfaced for retyping, not a multi-turn dialogue. |
+| 1 | Voice engine (real mic, Hindi/Hinglish/English, Gujarati *where supported*, transcription, structured extraction, spoken confirmation, typed fallback) | 🟡 | `src/components/VoiceMic.tsx` (Web Speech API mic + TTS, typed fallback), `src/lib/parser.ts` + `test/unit/{parser,voice-extensions}.test.ts` (multi-order parsing, spoken clarification, self-correction, queries). Gujarati is a small keyword set; unrecognized free-form text is still surfaced for retyping rather than full dialogue. |
 | 2 | Living Promise (voice→agreement, shareable link, contractor ack/correct without install) | ✅ | `src/lib/repo/agreements.ts:createAgreement`, `src/app/share/[token]/page.tsx`, e2e test steps 2–3 |
 | 3 | Work Fingerprint (chronological history) | ✅ | `agreement_events` table, `src/components/Timeline.tsx`, `src/lib/eventText.ts` |
 | 4 | Payment management (partial/advance, requests, UPI QR, cash ack) | ✅ | `src/app/money/[id]/page.tsx`, `src/lib/upi.ts`, `src/components/QrCode.tsx` |
 | 5 | Digital receipts (shareable, downloadable-via-link, verification QR, status tiers) | 🟡 | `src/app/receipts/[token]/page.tsx`. Worker-recorded and mutually-acknowledged tiers are real; `provider_verified` exists as a schema value but nothing currently sets it — no payment-provider webhook was built (correctly out of scope: spec forbids treating a QR scan/click as proof of payment) |
 | 6 | WhatsApp (real prefilled links, not simulated) | ✅ | `src/lib/whatsapp.ts`, wired into `/work/[id]` and `/money/[id]` — real `wa.me` links, user taps Send themselves |
-| 7 | Notifications (persistent center, ack/payment/dispute alerts) | ✅ | `src/lib/repo/notifications.ts`, `/notifications` page. Delivery-deadline reminders are not built (no deadline field exists yet) |
+| 7 | Notifications (persistent center, ack/payment/dispute alerts) | ✅ | `src/lib/repo/notifications.ts`, `/notifications` page; voice-created reminders appear on `/more` with a Done action (`test/e2e/voice-extensions.spec.ts`). Delivery-deadline reminders still need a deadline field. |
 | 8 | Promise Drift Detector | ✅ | `src/lib/drift.ts:rateDiscrepancyPaise`, `/disputes` page, `test/unit/demo-math.test.ts` (exact ₹120 case), e2e step 5 |
 | 9 | Hisaab Milao | ✅ | `src/lib/drift.ts:paymentDiscrepancyPaise`, `/disputes` page, exact ₹100 case tested, e2e step 6 |
 | 10 | Expense management (voice-recorded, categories, history, insights) | ✅ | `src/lib/repo/expenses.ts`, `/expenses` page, voice `expense` intent, e2e step 8 |
@@ -114,8 +114,8 @@ built, ⬜ not built.
 | 13 | Fair Rate Calculator (both profitability estimate and target-rate modes) | ✅ | `src/lib/insights.ts:estimateProfitability` / `requiredPieceRatePaise`, both modes on `/insights` |
 | 14 | Receipt OCR | ⬜ | Not attempted — scoped out under deadline rather than shipped half-working |
 | 15 | WhatsApp import (paste message → proposal) | ⬜ | Not built |
-| 16 | Work management (delivery progress, deadlines, contractor summaries, pending tasks) | 🟡 | Delivery progress and per-agreement outstanding are real (`/work`); there is no deadline field or a dedicated contractor-rollup view |
-| 17 | Financial voice assistant | 🟡 | The `balance_query` voice intent answers "how much is outstanding" from real stored data (spoken back via TTS) — it does not yet handle arbitrary natural-language financial questions |
+| 16 | Work management (delivery progress, deadlines, contractor summaries, pending tasks) | 🟡 | Delivery progress, per-agreement outstanding, and spoken "what work is pending" answers are real; no deadline field or contractor-rollup view yet |
+| 17 | Financial voice assistant | 🟡 | Answers outstanding/earnings/spend/pending-work and named-contractor balance questions from real stored data, spoken via TTS; still rule-based, not arbitrary natural language |
 
 | Hackathon requirement | Status | Evidence |
 |---|---|---|

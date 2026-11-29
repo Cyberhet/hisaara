@@ -2,43 +2,28 @@
 
 Priorities per hackathon spec: P0 must be complete+tested before P1/P2.
 
-## P0 (in progress)
-- [x] Project scaffold, DB schema, money/session/parser/drift/insights libs.
-- [x] Repo layer: agreements, deliveries, payments, claims, corrections,
-      notifications, expenses, work_sessions, savings/budgets.
-- [x] API routes for all of the above + voice/parse + share/[token] +
-      receipts/[token].
-- [x] Design system (Tailwind theme: ivory/emerald/sage/gold/forest-ink
-      palette, Fraunces+Inter editorial type, bottom nav w/ animated mic).
-- [x] VoiceMic component (Web Speech API SpeechRecognition + SpeechSynthesis,
-      typed fallback, confirmation step before any mutation).
-- [x] Pages: onboarding, home, work, work/[id] (Work Fingerprint timeline),
-      speak, money, money/[id], share/[token] (contractor portal),
-      receipts/[token], disputes, expenses, notifications, more, insights,
-      savings.
-- [x] WhatsApp share links wired into agreement share + payment requests.
-- [x] UPI QR rendering (payment request + receipt verification QR).
-- [x] Dockerfile + docker-compose.yml + .env.example; verified
-      `docker compose up` serves the app with zero env vars/secrets, the full
-      demo flow works inside the container, and SQLite data survives a
-      container restart via the named volume. Native better-sqlite3 binding
-      is copied from the `deps` stage (not traced by Next's standalone
-      output) so builder-host architecture can't cause a mismatch.
-- [x] Playwright e2e of the full mandatory demo script end-to-end — drives
-      the real UI (typed fallback, no mic in headless Chromium) across two
-      browser contexts (worker + contractor), asserts every number from the
-      spec. Passes deterministically (verified 4 consecutive runs).
-- [ ] README with setup/deploy instructions + requirements traceability
-      matrix with actual evidence (not just checkboxes).
+## P0 (complete, verified)
+- [x] Scaffold, DB schema, money/session/parser/drift/insights libs.
+- [x] Repo + API layer for every entity, voice/parse, share, receipts.
+- [x] Design system, animated mic, typed fallback, all pages.
+- [x] WhatsApp links + UPI QR + receipt verification QR.
+- [x] Docker (no secrets required, persistent volume, live demo verified).
+- [x] Playwright e2e of the mandatory demo (worker + contractor contexts).
+- [x] README with setup + evidence-based requirements traceability.
 
-## P1 (after P0 fully works)
-- [x] Savings goals/contributions UI, budgets API (no dedicated budgets UI
-      page yet — API exists, not surfaced).
-- [x] True Earnings + Fair Rate Calculator UI (insights page).
-- [ ] Deadlines, contractor summaries on /work.
+## P1 (voice engineering done; remaining polish)
+- [x] Savings goals/contributions + per-category monthly budgets UI.
+- [x] True Earnings + Fair Rate Calculator.
+- [x] Voice: multi-order parsing, contractor-name references, clarification,
+      self-correction, savings/reminder/payment-request intents, spoken
+      earnings/expense/pending/contractor answers, duplicate-payment warning.
+- [x] Reminder repo/API + list/Done UI on `/more`.
+- [x] Unit tests (19) and e2e (4) covering the new voice flows.
+- [ ] Deadline field on agreements + deadline reminders on `/work`.
+- [ ] Contractor summary rollup on `/work`.
+- [ ] WhatsApp paste-import UI (parser already handles pasted text in Speak).
+- [ ] More Gujarati voice keywords.
 - [ ] Receipt OCR (feasibility check first — may stay out of scope honestly).
-- [ ] WhatsApp import (paste message → parsed agreement proposal).
-- [ ] Additional localization polish (Gujarati coverage is minimal).
 
 ## P2 (explicitly lower priority per spec)
 - [ ] Automated WhatsApp Business integration.
@@ -46,14 +31,13 @@ Priorities per hackathon spec: P0 must be complete+tested before P1/P2.
 - [ ] Background push notifications.
 - [ ] Advanced offline speech handling.
 
-## Deliverables beyond code (per spec) — not started
-- [ ] Pitch deck PDF (needs real business input: market sizing, GTM,
-      dependency risk — do not fabricate, draft with user).
-- [ ] YouTube demo recording (≤3 min) + script.
-- [ ] Requirements verification checklist with evidence.
+## Deliverables beyond code (blocked on user)
+- [ ] Public GitHub repo (needs explicit authorization to publish).
+- [ ] Pitch deck PDF (needs real market/GTM input — do not fabricate).
+- [ ] YouTube demo ≤3 min (needs a human on camera).
+- [ ] Public deployment (bonus).
 
 ## Always before marking something done
-- Run `npm test`.
-- Actually click through the flow (or Playwright it) — don't claim UI works
-  without seeing it render.
+- Run `npm test`, `npm run test:e2e`, `tsc`, `eslint`, `npm run build`.
+- Actually click through the flow — don't claim UI works without seeing it.
 - Update STATE.md with what's real vs. stubbed.

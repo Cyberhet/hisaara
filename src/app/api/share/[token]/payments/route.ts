@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getAgreementByShareToken, recordPayment } from "@/lib/repo/agreements";
+import { checkDuplicatePayment, getAgreementByShareToken, recordPayment } from "@/lib/repo/agreements";
 import { parseBody, notFound } from "@/lib/api";
 import { paymentSchema } from "@/lib/validation";
 
@@ -13,6 +13,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   const agreement = getAgreementByShareToken(token);
   if (!agreement) return notFound("Link not found or expired");
 
+  const duplicateOf = checkDuplicatePayment(agreement.id, parsed.data.amountPaise);
   const payment = recordPayment({
     agreementId: agreement.id,
     amountPaise: parsed.data.amountPaise,
@@ -20,5 +21,5 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
     kind: parsed.data.kind,
     recordedBy: "contractor",
   });
-  return NextResponse.json({ payment }, { status: 201 });
+  return NextResponse.json({ payment, possibleDuplicateOf: duplicateOf?.id ?? null }, { status: 201 });
 }

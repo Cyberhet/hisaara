@@ -35,6 +35,11 @@ export function sumExpensesByCategory(workerId: string, category: string, sinceI
   return row.total;
 }
 
+export function sumAllExpenses(workerId: string): number {
+  const row = getDb().prepare("SELECT COALESCE(SUM(amount_paise),0) as total FROM expenses WHERE worker_id = ?").get(workerId) as { total: number };
+  return row.total;
+}
+
 export function monthlyInsights(workerId: string) {
   const rows = getDb()
     .prepare(

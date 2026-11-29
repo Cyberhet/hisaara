@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getWorkerId } from "@/lib/session";
-import { getAgreement, listPayments, recordPayment } from "@/lib/repo/agreements";
+import { checkDuplicatePayment, getAgreement, listPayments, recordPayment } from "@/lib/repo/agreements";
 import { parseBody, notFound, unauthorized } from "@/lib/api";
 import { paymentSchema } from "@/lib/validation";
 import { getIdempotentResponse, saveIdempotentResponse } from "@/lib/repo/idempotency";
@@ -26,6 +26,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const cached = getIdempotentResponse(parsed.data.idempotencyKey);
   if (cached) return NextResponse.json(cached);
 
+  const duplicateOf = checkDuplicatePayment(id, parsed.data.amountPaise);
   const payment = recordPayment({
     agreementId: id,
     amountPaise: parsed.data.amountPaise,
@@ -33,7 +34,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     kind: parsed.data.kind,
     recordedBy: "worker",
   });
-  const response = { payment };
+  const response = { payment, possibleDuplicateOf: duplicateOf?.id ?? null };
   saveIdempotentResponse(parsed.data.idempotencyKey, response);
   return NextResponse.json(response, { status: 201 });
 }

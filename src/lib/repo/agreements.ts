@@ -73,6 +73,32 @@ export function findBestOpenAgreementMatch(workerId: string, item?: string | nul
   return agreements[0];
 }
 
+/** Name-aware match for voice follow-ups that DO name a contractor
+ * ("Rafiq ko 300 de diye") — prefers that contractor's most recent open
+ * agreement over the generic "most recent of any contractor" fallback. */
+export function findAgreementByContractorName(workerId: string, name: string): Agreement | null {
+  const open = listAgreementsForWorker(workerId).filter((a) => a.delivered_quantity < a.quantity);
+  const db = getDb();
+  for (const agreement of open) {
+    const contractor = getContractor(agreement.contractor_id);
+    if (contractor && contractor.name.toLowerCase().includes(name.toLowerCase())) return agreement;
+  }
+  // Fall back to any agreement (even settled) for that contractor, so a
+  // correction/query about a finished order still resolves.
+  const row = db
+    .prepare(
+      `SELECT a.* FROM agreements a JOIN contractors c ON c.id = a.contractor_id
+       WHERE a.worker_id = ? AND c.name LIKE ? ORDER BY a.created_at DESC LIMIT 1`
+    )
+    .get(workerId, `%${name}%`) as Agreement | undefined;
+  return row ?? null;
+}
+
+export function getMostRecentAgreement(workerId: string): Agreement | null {
+  const agreements = listAgreementsForWorker(workerId);
+  return agreements[0] ?? null;
+}
+
 export function aggregateOutstanding(workerId: string) {
   const agreements = listAgreementsForWorker(workerId);
   const breakdown = agreements.map((a) => ({ agreement: a, ledger: getLedger(a.id), contractor: getContractor(a.contractor_id) }));
@@ -180,6 +206,20 @@ export function resolveCorrection(correctionId: string, apply: boolean, resolved
   return db.prepare("SELECT * FROM corrections WHERE id = ?").get(correctionId);
 }
 
+/** A worker correcting their OWN just-created entry (not a contractor
+ * dispute) applies immediately once confirmed — there's no second party
+ * who needs to review it first. Still goes through the same
+ * suggest-then-apply pipeline so the original value is preserved in the
+ * Work Fingerprint either way. */
+export function selfCorrect(agreementId: string, field: "item" | "quantity" | "unit_rate_paise", newValue: string): Agreement {
+  const agreement = getAgreement(agreementId);
+  if (!agreement) throw new Error("not_found");
+  const oldValue = String(agreement[field as keyof Agreement] ?? "");
+  const correction = suggestCorrection({ agreementId, suggestedBy: "worker", field, oldValue, newValue }) as { id: string };
+  resolveCorrection(correction.id, true, "worker");
+  return getAgreement(agreementId)!;
+}
+
 export function recordDelivery(input: { agreementId: string; quantity: number; note?: string | null; actor: "worker" | "contractor" }) {
   const db = getDb();
   const agreement = getAgreement(input.agreementId);
@@ -194,6 +234,20 @@ export function recordDelivery(input: { agreementId: string; quantity: number; n
   });
   run();
   return getAgreement(input.agreementId)!;
+}
+
+/** Soft duplicate-transaction detection: flags (does not block) a payment
+ * that matches another payment for the same agreement/amount recorded in
+ * the last few minutes — most likely the same event entered twice, e.g.
+ * via two different devices, rather than a genuine second payment.
+ * Idempotency keys already prevent exact double-submits/retries; this
+ * catches the "intentional-looking duplicate" case that idempotency can't. */
+export function checkDuplicatePayment(agreementId: string, amountPaise: number, withinMinutes = 5): Payment | null {
+  const cutoff = new Date(Date.now() - withinMinutes * 60_000).toISOString();
+  const row = getDb()
+    .prepare("SELECT * FROM payments WHERE agreement_id = ? AND amount_paise = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 1")
+    .get(agreementId, amountPaise, cutoff) as Payment | undefined;
+  return row ?? null;
 }
 
 export function recordPayment(input: {

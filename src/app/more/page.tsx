@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireWorker } from "@/lib/session";
 import { Card, PageHeader } from "@/components/ui";
+import { ReminderList } from "@/components/ReminderList";
+import { listReminders } from "@/lib/repo/reminders";
 
 const LINKS = [
   { href: "/expenses", label: "Expenses", desc: "Track household & work spending" },
@@ -15,10 +17,26 @@ export default async function MorePage() {
   const worker = await requireWorker();
   if (!worker) redirect("/onboarding");
 
+  const reminders = listReminders(worker.id).slice(0, 5);
+
   return (
     <div>
       <PageHeader title="More" subtitle={worker.name} />
-      <div className="space-y-2 px-5">
+      {reminders.length > 0 && (
+        <div className="px-5 pt-6">
+          <h2 className="mb-2 font-display text-lg font-semibold text-ink">Reminders</h2>
+          <ReminderList
+            reminders={reminders.map((r) => ({
+              id: r.id,
+              message: r.message,
+              dueLabel: new Date(r.due_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
+              done: Boolean(r.done_at),
+            }))}
+          />
+        </div>
+      )}
+
+      <div className="space-y-2 px-5 pt-6">
         {LINKS.map((l) => (
           <Link key={l.href} href={l.href}>
             <Card className="flex items-center justify-between">

@@ -97,3 +97,14 @@ export const fairRateTargetSchema = z.object({
   quantity: z.number().int().positive(),
   expectedExpensesPaise: z.number().int().nonnegative().default(0),
 });
+
+export const reminderSchema = z.object({
+  message: z.string().trim().min(1).max(240),
+  dueAt: z.string(),
+  agreementId: z.string().optional().nullable(),
+});
+
+export const selfCorrectSchema = z.object({
+  field: z.enum(["item", "quantity", "unit_rate_paise"]),
+  newValue: z.string().trim().min(1).max(80),
+});
