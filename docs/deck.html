@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HISAARA pitch deck</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #17332b; font-family: Inter, "Helvetica Neue", Arial, sans-serif; }
+  .slide { width: 1280px; height: 720px; padding: 64px 78px; background: #f8f5ee; color: #17332b; position: relative; page-break-after: always; overflow: hidden; }
+  .slide:last-child { page-break-after: auto; }
+  .dark { background: #17332b; color: #f8f5ee; }
+  .kicker { font-size: 14px; letter-spacing: .18em; text-transform: uppercase; color: #1f6f5c; font-weight: 700; }
+  .dark .kicker { color: #d8b85c; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 76px; line-height: 1.05; margin: 18px 0 12px; letter-spacing: -.02em; }
+  h2 { font-family: Georgia, "Times New Roman", serif; font-size: 46px; line-height: 1.1; margin: 12px 0 24px; }
+  p { font-size: 20px; line-height: 1.5; margin: 0 0 14px; }
+  .lead { font-size: 26px; max-width: 980px; }
+  .small { font-size: 14px; line-height: 1.45; color: #5b6b63; }
+  .dark .small { color: #bfd0c7; }
+  .tagline { font-size: 28px; color: #d8b85c; }
+  .grid { display: grid; gap: 20px; }
+  .g2 { grid-template-columns: 1fr 1fr; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card { background: #fff; border: 1px solid #dfd9c9; border-radius: 20px; padding: 24px; }
+  .dark .card { background: #21463b; border-color: #31594c; }
+  .card h3 { font-family: Georgia, serif; font-size: 24px; margin: 0 0 8px; }
+  .stat { font-family: Georgia, serif; font-size: 52px; color: #1f6f5c; line-height: 1; }
+  .dark .stat { color: #d8b85c; }
+  .need { border: 2px dashed #c9a227; background: #fff8e4; border-radius: 16px; padding: 16px 20px; font-size: 17px; color: #6b5410; }
+  .num { position: absolute; right: 78px; bottom: 34px; font-size: 14px; color: #8a948d; }
+  .foot { position: absolute; left: 78px; bottom: 30px; font-size: 12px; color: #8a948d; max-width: 1000px; }
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid #dfd9c9; vertical-align: top; }
+  th { color: #1f6f5c; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
+  ul { margin: 0; padding-left: 22px; font-size: 19px; line-height: 1.55; }
+  li { margin-bottom: 8px; }
+  .chip { display: inline-block; background: #e2ece5; color: #1f6f5c; border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 700; margin: 0 8px 8px 0; }
+</style>
+</head>
+<body>
+
+<section class="slide dark">
+  <div class="kicker">Hackathon pitch · voice-first financial record</div>
+  <h1>HISAARA</h1>
+  <div class="tagline">Every promise, remembered.</div>
+  <p class="lead" style="margin-top:28px">A voice-first work + financial record for India's home-based piece-rate workers.</p>
+  <div class="need" style="margin-top:38px;max-width:760px">NEEDS YOUR INPUT — team names, demo URL, contact.</div>
+  <div class="num">01</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">The problem</div>
+  <h2>The agreement lives in someone else's notebook</h2>
+  <div class="grid g3" style="margin-top:10px">
+    <div class="card"><div class="stat">74M</div><p>home-based workers in India (44M women) — WIEGO headline figure.</p></div>
+    <div class="card"><div class="stat">~45%</div><p>of home-based workers are in garment/textile; ~45% of garment workers are sub-contracted piece-rate homeworkers.</p></div>
+    <div class="card"><div class="stat">₹0</div><p>shared record when a delivery or payment is disputed — it becomes "my note vs yours".</p></div>
+  </div>
+  <p class="small" style="margin-top:26px">Cite 74M precisely; do not blend with the older 37.4M estimate. No public Gujarat/Ahmedabad headcount exists — the SEWA/WIEGO city study is qualitative evidence only.</p>
+  <div class="foot">Sources: WIEGO home-based workers; Chen &amp; Sinha, WIEGO 2016. Details in docs/pitch-research.md.</div>
+  <div class="num">02</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Why voice, why now</div>
+  <h2>Literacy and access make typing the wrong interface</h2>
+  <div class="grid g2">
+    <div class="card"><div class="stat">35–44%</div><p>Women's smartphone ownership in India vs higher male ownership; rural women ~26%. GSMA Mobile Gender Gap, 2024/25.</p></div>
+    <div class="card"><div class="stat">0% → 72%</div><p>Task completion with text UI vs spoken-dialog UI among low-literacy users in a controlled study (Medhi et al., ~2011) — supporting evidence, not a measurement of HISAARA's users.</p></div>
+  </div>
+  <p class="lead" style="margin-top:28px">UPI crossed 131B transactions in FY24–25. A digital money trail is realistic — but a click is never proof of payment.</p>
+  <div class="foot">Sources: GSMA; Medhi et al. (Microsoft Research India / ACM ToCHI); BCG UPI report FY24–25.</div>
+  <div class="num">03</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Solution</div>
+  <h2>Four pillars, one shared record</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Living Promise</h3><p>Speak an order → confirmable proposal → share link → contractor acknowledges without installing the app.</p></div>
+    <div class="card"><h3>Work Fingerprint</h3><p>Append-only timeline of deliveries, payments, claims and corrections. Originals are never overwritten.</p></div>
+    <div class="card"><h3>Hisaab Milao</h3><p>Conflicting rate and payment claims are stored alongside the original and diffed: ₹120 and ₹100 in the demo.</p></div>
+    <div class="card"><h3>True Earnings</h3><p>Work costs only, never groceries: ₹71.25/hr effective in the demo. Profitability estimate + target-rate calculator.</p></div>
+  </div>
+  <div class="num">04</div>
+</section>
+
+<section class="slide dark">
+  <div class="kicker">Product walkthrough</div>
+  <h2>One sentence → a reconciled record</h2>
+  <div class="grid g4">
+    <div class="card"><h3>1 · Speak</h3><p>"Rafiq bhai ne 40 kurte diye, 18 rupaye ek ka." → ₹720 proposal, confirmed by the worker.</p></div>
+    <div class="card"><h3>2 · Share</h3><p>Contractor opens a link, reads the same promise, acknowledges. No app, no login.</p></div>
+    <div class="card"><h3>3 · Reconcile</h3><p>₹120 rate gap and ₹100 payment gap surfaced without erasing either side's claim.</p></div>
+    <div class="card"><h3>4 · Earn</h3><p>₹630 earned − ₹60 work expense ÷ 8 hours = ₹71.25/hr.</p></div>
+  </div>
+  <div class="need" style="margin-top:32px;max-width:900px">NEEDS YOUR INPUT — insert four real screenshots from the running app (Speak, share portal, Hisaab Milao, Insights).</div>
+  <div class="num">05</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Market</div>
+  <h2>A large, specific, underserved population</h2>
+  <div class="grid g2">
+    <div class="card"><div class="stat">74M</div><p>home-based workers — the headline number, precisely sourced from WIEGO.</p></div>
+    <div class="card"><div class="stat">~₹6,000</div><p>monthly wage context; Ahmedabad garment piece rates ~₹10/piece. Older and qualitative sources — label as such.</p></div>
+  </div>
+  <p style="margin-top:26px">Search found <strong>no direct competitor identified</strong> targeting home-based piece-rate workers with a voice-first work + financial app. That is an absence of finding, not proof of zero competition; adjacent gig platforms serve a different work model.</p>
+  <div class="need">NEEDS YOUR INPUT — beachhead geography and channel. No TAM/SAM/SOM calculation without a defensible source.</div>
+  <div class="foot">Sources: WIEGO; Chen &amp; Sinha; Quartz/SEWA wage context (qualitative).</div>
+  <div class="num">06</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Business model + go-to-market</div>
+  <h2>The decision that shapes the company</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Who pays?</h3><p>Worker, contractor, NGO, or platform — this determines the product's incentives.</p></div>
+    <div class="card"><h3>How does it spread?</h3><p>Worker-to-contractor share links are already viral by design; the acquisition channel still needs a decision.</p></div>
+  </div>
+  <div class="need" style="margin-top:30px">NEEDS YOUR INPUT — pricing, payer, acquisition channel, pilots/partners. Deliberately left blank rather than invented.</div>
+  <div class="num">07</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Dependencies &amp; risk</div>
+  <h2>Designed around unreliable inputs</h2>
+  <table>
+    <tr><th>Dependency</th><th>Risk</th><th>Mitigation already built</th></tr>
+    <tr><td>Browser Web Speech API</td><td>Mic unavailable/unsupported</td><td>Typed fallback always visible; e2e uses it</td></tr>
+    <tr><td>UPI / bank rails</td><td>Outages, failed payments</td><td>QR click is never payment proof; mutual acknowledgment + receipts</td></tr>
+    <tr><td>WhatsApp</td><td>Channel/format changes</td><td>Real prefilled <em>wa.me</em> links; paste-import strips export prefixes</td></tr>
+    <tr><td>SQLite local demo</td><td>Not yet multi-device sync</td><td>Isolated demo sessions; share links cross the trust boundary</td></tr>
+  </table>
+  <div class="need" style="margin-top:24px">NEEDS YOUR INPUT — production dependency-risk judgment.</div>
+  <div class="num">08</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Validation / evidence</div>
+  <h2>Verified, not asserted</h2>
+  <div class="grid g2">
+    <div class="card"><div class="stat">20 + 6</div><p>unit tests and Playwright e2e tests, including the full mandatory demo across worker and contractor views.</p></div>
+    <div class="card"><div class="stat">₹720 → ₹0</div><p>the exact demo numbers: ₹720 promise, ₹630 earned, ₹330 outstanding, ₹120/₹100 discrepancies, settled to ₹0.</p></div>
+  </div>
+  <p style="margin-top:24px">`tsc`, `eslint`, production build green. Docker image rebuilt and `docker compose up` smoke-tested with no required env vars. An in-place schema migration preserves existing DBs.</p>
+  <div class="need">NEEDS YOUR INPUT — real interviews, pilots, metrics. None exist; don't imply traction.</div>
+  <div class="num">09</div>
+</section>
+
+<section class="slide dark">
+  <div class="kicker">Close</div>
+  <h1>Make the record<br>as durable as the promise.</h1>
+  <div class="tagline" style="margin-top:20px">HISAARA · voice-first work + financial management</div>
+  <div class="need" style="margin-top:36px;max-width:900px">NEEDS YOUR INPUT — the ask: mentors, pilots, funding or distribution, and why now.</div>
+  <div class="num">10</div>
+</section>
+
+</body>
+</html>

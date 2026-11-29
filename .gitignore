@@ -46,6 +46,10 @@ yarn-error.log*
 /test-results/
 /playwright-report/
 
+# generated demo artifacts (mp4 is the deliverable; raw recordings stay local)
+/docs/.demo-video/
+/docs/HISAARA-demo.webm
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

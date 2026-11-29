@@ -119,7 +119,7 @@ built, ⬜ not built.
 
 | Hackathon requirement | Status | Evidence |
 |---|---|---|
-| Public GitHub repository | ⬜ | Not pushed anywhere yet — pending explicit authorization (publishing publicly is an irreversible, visible action this project's own instructions require asking about first) |
+| Public GitHub repository | ⬜ | User chose to keep the repo private — intentionally not published |
 | ≥300 lines of original code | ✅ | ~5,200 lines across `src/` (app + lib), ~435 lines of tests, 33 API routes, 16 pages — `find src -name "*.ts*" \| xargs wc -l` |
 | Dockerfile + docker-compose.yml | ✅ | `Dockerfile`, `docker-compose.yml` |
 | `docker compose up` starts the app | ✅ | Verified: container boots, full demo sequence reproduced via the exposed port, data persists across a restart; re-verified after the deadline-schema change (deadline API, linked reminder, spoken query, all pages 200) |
@@ -127,8 +127,8 @@ built, ⬜ not built.
 | Main screen loads with no API keys/.env | ✅ | Verified — `.env.example` documents that nothing is required |
 | `.env.example` documents every env var | ✅ | `.env.example` — only optional vars exist, all documented |
 | Genuine voice input (not simulated) | ✅ | Real `SpeechRecognition` against the device microphone in `VoiceMic.tsx`; e2e tests use the always-present typed fallback only because headless Chromium has no microphone hardware, not because voice is faked |
-| YouTube demo ≤3 min | 🟡 | Exact ≤3 min beat-by-beat script drafted in `docs/demo-script.md`; recording needs a human on camera |
-| Pitch deck (problem/solution/market/dependencies/risk/GTM) | 🟡 | Outline + sourced numbers in `docs/pitch-deck-outline.md` / `docs/pitch-research.md`; team, GTM, ask and metrics need real input |
+| YouTube demo ≤3 min | 🟡 | Captioned screen recording `docs/HISAARA-demo.mp4` (42s, silent — no human narration), script in `docs/demo-script.md`, generator in `scripts/record-demo.mjs`; YouTube upload needs your account |
+| Pitch deck (problem/solution/market/dependencies/risk/GTM) | ✅ | 10-slide `docs/HISAARA-pitch-deck.pdf` (source `docs/deck.html`), numbers sourced in `docs/pitch-research.md`; slides needing your team/GTM/ask/metrics are honestly marked |
 | Public deployment (bonus) | ⬜ | Not deployed |
 
 ## What's deliberately not built

@@ -35,10 +35,11 @@ Priorities per hackathon spec: P0 must be complete+tested before P1/P2.
 
 ## Deliverables beyond code (blocked on user)
 - [ ] Public GitHub repo (needs explicit authorization to publish).
-- [ ] Pitch deck PDF — outline + sourced numbers drafted in
-      `docs/pitch-deck-outline.md`; needs real team/GTM/ask/metrics input.
-- [ ] YouTube demo ≤3 min — exact script in `docs/demo-script.md`; needs a
-      human on camera.
+- [x] Pitch deck PDF — `docs/HISAARA-pitch-deck.pdf` (10 slides, sourced
+      numbers, honest placeholders for team/GTM/ask/metrics).
+- [x] Demo recording — `docs/HISAARA-demo.mp4` (42s captioned screen capture,
+      silent/no human narration); script `docs/demo-script.md`, generator
+      `scripts/record-demo.mjs`. YouTube upload still needs your account.
 - [ ] Public deployment (bonus).
 
 ## Always before marking something done

@@ -31,7 +31,9 @@ Last updated: 2026-11-29
   `npm run build` all green. Schema migration verified against an old DB.
 - Docker image rebuilt after the schema change and `docker compose up`
   smoke-tested (parse → agreement → deadline → linked reminder → spoken query,
-  all pages 200). Deck outline + demo script drafted in `docs/`.
+  all pages 200). Deliverables generated: 10-slide
+  `docs/HISAARA-pitch-deck.pdf`, 42s captioned `docs/HISAARA-demo.mp4`
+  (screen-only, no human narration), generator `scripts/record-demo.mjs`.
 
 ## Known gaps (honest)
 - Gujarati coverage is a small keyword set; no Receipt OCR; no provider
