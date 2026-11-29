@@ -38,7 +38,7 @@ core path works with a documented limit · **MISSING** = not built ·
 | `docker compose up`, exposed port, no keys | WORKING | Port `3000:3000`; no required env vars; `.env.example` documents all optional vars. |
 | Private GitHub repo | CONFIGURATION REQUIRED | User chose to keep it private; publication authorized only on explicit instruction. |
 | Pitch deck PDF | WORKING | `submission/HISAARA-pitch-deck.pdf`, 16 slides, 7,057 extractable chars, sourced figures, no traction claims; verified via `scripts/render-deck.mjs`. |
-| Demo ≤3 min | WORKING | `submission/HISAARA-demo.mp4` (166s / 2m46s, narrated, 1080p), script and exact transcript in `submission/DEMO-SCRIPT.md`. |
+| Demo ≤3 min | WORKING | `submission/HISAARA-demo.mp4` (178 s / 2m58s, 1080p30, neural voiceover, captions + `.srt`); timecoded transcript in `submission/DEMO-SCRIPT.md`. |
 | Adversarial API hardening | WORKING | `test/unit/backend-hardening.test.ts`, `test/unit/db-migration.test.ts`: atomic per-worker idempotency, bounded/validated mutations, narrow public receipt payload, DB CHECKs. |
 | YouTube upload / form submission | CONFIGURATION REQUIRED | Needs user account/authorization; deliberately not done. |
 | Public deployment bonus | MISSING | Not deployed; Dockerfile ready. |

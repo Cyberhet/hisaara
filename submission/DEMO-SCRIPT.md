@@ -1,73 +1,79 @@
-# HISAARA — narrated demo script & transcript
+# HISAARA — narrated demo film: script & transcript
 
-Deliverable: `submission/HISAARA-demo.mp4` (1080p, ~2m40s, narrated).
-Generated from the real UI by `scripts/record-demo.mjs`; narration by
-`scripts/build-narration.mjs`. The typed fallback is used for deterministic
-recording; the genuine microphone path is covered by
-`submission/MANUAL-VOICE-VERIFICATION.md`.
+Deliverable: `submission/HISAARA-demo.mp4` — 1920×1080, 30 fps, **2 m 58 s**,
+H.264 + stereo AAC, ~20 MB. Subtitles: `submission/HISAARA-demo.srt`.
+
+The app runs inside a phone frame on a branded stage; everything on the phone
+is the **real application** driven live through its own UI, and every number
+shown is produced by the app during the take — nothing is mocked or edited in.
+
+- **Narration:** Microsoft Edge neural TTS, voice `en-US-BrianMultilingualNeural`.
+- **Pacing:** narration is synthesised *first*, then the recorder paces each
+  beat to the measured length of its line, so voice and picture stay locked.
+  Verified: all 17 lines land within 60 ms of their marks.
+- **Disclosure:** the recording drives the typed fallback, not a microphone —
+  headless Chromium has no audio input. The genuine `SpeechRecognition` path is
+  covered in `submission/MANUAL-VOICE-VERIFICATION.md`. Do not describe the
+  recording as live microphone input.
 
 ## Transcript (exact narration, in order)
 
-1. HISAARA — Every Promise, Remembered. Caffeinating · Ahmedabad, Gujarat.
-2. I am Sunita, a home-based piece-rate worker in Ahmedabad.
-3. I speak one sentence: forty kurte at eighteen rupees each.
-4. Hisaara makes a proposal — seven hundred twenty rupees. Nothing is saved until I confirm.
-5. I tap Create agreement. The Living Promise is now a shared record.
-6. The Work Fingerprint keeps every delivery, payment and claim in one timeline.
-7. Rafiq opens a plain link, with no app and no login, and acknowledges the same promise.
-8. Acknowledged. That lands in my notification center.
-9. The acknowledgment appears in my notification center.
-10. Thirty-five delivered, three hundred received — two proposals from one voice note.
-11. I confirm both. Earned six hundred thirty, outstanding three hundred thirty, five pieces left.
-12. Rafiq says the rate was fifteen, and claims four hundred was paid.
-13. Promise Drift shows a one hundred twenty rupee rate gap. Hisaab Milao shows a one hundred rupee payment gap.
-14. The original record is never overwritten — both claims are kept and diffed.
-15. The balance is settled. Outstanding is now zero.
-16. Here is a UPI QR and a real prefilled WhatsApp payment request — not a simulation.
-17. Rafiq confirms receipt on the shared link. Both sides now hold the same receipt.
-18. The receipt carries a verification QR, so the record can be checked independently.
-19. True Earnings counts only work costs: seventy-one rupees twenty-five paise an hour. Groceries are excluded.
-20. The Fair Rate Calculator estimates this job, and can work backwards from a target hourly pay.
-21. Kitna bakaya hai? Spoken answers come from the actual ledger, not a canned script.
-22. Reminders and savings goals are voice proposals too — confirmed before they are saved.
-23. HISAARA — Every promise, remembered.
+1. **[0:00]** Seventy-four million Indians work from home, paid by the piece, on nothing but a spoken promise. No contract. No receipt. No proof.
+2. **[0:11]** When the contractor misremembers the rate, she has nothing to point at. Hisaara fixes that with the only tool she already has. Her voice.
+3. **[0:21]** No signup, no password, no setup. She types her name, and she is in.
+4. **[0:27]** One sentence. Rafiq bhai gave forty kurte, at eighteen rupees each. Hisaara handles Hindi, Hinglish, English and Gujarati, and does the arithmetic itself.
+5. **[0:39]** And there is no language model in this. The parser is deterministic, auditable, and incapable of hallucinating a number into someone's ledger.
+6. **[0:50]** Nothing is written until she confirms. Every command becomes a proposal she can reject.
+7. **[0:57]** It is now a shared record, with an append-only Work Fingerprint. Every delivery, payment and claim lands on one timeline, and nothing on it is ever overwritten.
+8. **[1:08]** Now the hard part of any two-sided product. Rafiq installs nothing. He opens a plain link, no app, no account, and acknowledges the same promise.
+9. **[1:19]** Real work is partial. Thirty-five delivered, three hundred paid. One sentence, two proposals. Earned six hundred thirty, outstanding three hundred thirty.
+10. **[1:32]** Then the disagreement. Rafiq says the rate was fifteen, and that he paid four hundred. Hisaara keeps both claims beside the original, never on top of it, and shows the gap.
+11. **[1:44]** She records the final three hundred thirty, and the balance clears. Then the part most demos fake. A real UPI QR, and a real pre-filled WhatsApp request.
+12. **[1:56]** Rafiq confirms from his side, and both of them hold the same receipt, carrying a QR anyone can verify independently.
+13. **[2:05]** And the question nobody can answer for her. What does this work actually pay? Thread and travel count. Groceries do not. Seventy-one rupees twenty-five an hour.
+14. **[2:17]** The Fair Rate Calculator runs both directions. Price a job before she accepts it, or work back from the pay she needs. A guess becomes a negotiating position.
+15. **[2:28]** She can also just ask. Kitna bakaya hai. The answer is spoken back, computed live from the real ledger.
+16. **[2:37]** All of it is real, and all of it is checked. Fifty-five hundred lines, thirty-six API routes, thirty-three passing tests, and an end-to-end run that drives both sides through this exact script. One command. No keys. No config.
+17. **[2:53]** Hisaara. Every promise, remembered.
 
 ## On-screen beats
 
-| # | Screen | Caption | Narration |
-|---|---|---|---|
-| 1 | Title card | HISAARA · Every Promise, Remembered. | 1 |
-| 2 | `/speak` | Sunita · home-based piece-rate worker | 2 |
-| 3 | `/speak` | 40 kurte × ₹18 = ₹720 proposal | 3 |
-| 4 | `/speak` | Nothing is saved until I confirm | 4 |
-| 5 | `/speak` | Living Promise created | 5 |
-| 6 | `/work/[id]` | Work Fingerprint · append-only timeline | 6 |
-| 7 | `/share/[token]` | Rafiq opens a plain link — no app, no login | 7 |
-| 8 | `/share/[token]` | Acknowledged by the contractor | 8 |
-| 9 | `/notifications` | Notification center | 9 |
-| 10 | `/speak` | Two proposals: 35 delivered · ₹300 received | 10 |
-| 11 | `/speak` | ₹630 earned · ₹330 outstanding · 5 left | 11 |
-| 12 | `/speak` | Claims: ₹15 rate · ₹400 payment | 12 |
-| 13 | `/disputes` | Promise Drift ₹120 · Hisaab Milao ₹100 | 13–14 |
-| 14 | `/speak` | Settled · outstanding ₹0 | 15 |
-| 15 | `/money/[id]` | UPI QR + real prefilled WhatsApp request | 16 |
-| 16 | `/share/[token]`, `/receipts/[token]` | Both sides confirm · verification QR | 17–18 |
-| 17 | `/speak`, `/insights` | True Earnings · ₹71.25/hour | 19 |
-| 18 | `/insights` | Fair Rate Calculator · estimate and target modes | 20 |
-| 19 | `/speak` | Spoken answers come from the real ledger | 21 |
-| 20 | `/speak` | Reminders and savings are voice proposals too | 22 |
-| 21 | Title card | HISAARA · Every promise, remembered. | 23 |
+| # | Start | Section | On-screen headline |
+|---|-------|---------|--------------------|
+| 1 | 0:00 | Title card | HISAARA · Every Promise, Remembered. |
+| 2 | 0:11 | The problem | A promise with no paper trail |
+| 3 | 0:21 | One sentence in | No login. No forms. No API keys. |
+| 4 | 0:27 | Living Promise | One sentence becomes an agreement |
+| 5 | 0:39 | Under the hood | No LLM. On purpose. |
+| 6 | 0:50 | Living Promise | Nothing is saved until she confirms |
+| 7 | 0:57 | Work Fingerprint | An append-only history |
+| 8 | 1:08 | The contractor side | The other side installs nothing |
+| 9 | 1:19 | Partial work, partial pay | One sentence, two proposals |
+| 10 | 1:32 | Promise Drift · Hisaab Milao | When the two sides disagree |
+| 11 | 1:44 | Getting paid | A real UPI QR and a real WhatsApp request |
+| 12 | 1:56 | Digital receipts | Both sides hold the same receipt |
+| 13 | 2:05 | True Earnings | What the work actually pays |
+| 14 | 2:17 | Fair Rate Calculator | Now she can negotiate with a number |
+| 15 | 2:28 | Voice assistant | “Kitna bakaya hai?” |
+| 16 | 2:37 | What we shipped | Built, tested, and reproducible |
+| 17 | 2:53 | Title card | HISAARA · Every Promise, Remembered. |
 
 ## Re-recording
 
-```
-rm -rf data/demo
-HISAARA_DATA_DIR=./data/demo npx next dev -p 3201
-node scripts/record-demo.mjs        # raw UI video + narration timing markers
-node scripts/build-narration.mjs    # macOS `say` narration → final MP4
+```bash
+rm -rf data/video && mkdir -p data/video
+npm run build
+HISAARA_DATA_DIR=./data/video npx next start -p 3301   # prod build: no dev badge
+npm run demo            # synthesise voice → record → mix & encode
 ```
 
-Voice can be changed with `DEMO_VOICE` and speed with `DEMO_RATE`. Use a
-fresh browser profile; no mic permission is needed for the typed recording.
-Do not describe transcript injection as genuine microphone input — see the
-manual verification file instead.
+Individual stages: `npm run demo:voice`, `demo:record`, `demo:build`.
+`npm run demo:stage` renders two still frames for checking the layout without
+filming a whole take.
+
+The narrator can be changed with `DEMO_VOICE` (any `edge-tts` voice),
+`DEMO_RATE` and `DEMO_PITCH`. `demo:build` **fails** if the film exceeds the
+hackathon's 180-second cap.
+
+Sources: narration, on-screen copy and UI actions all live in one file,
+`scripts/demo/beats.mjs`.

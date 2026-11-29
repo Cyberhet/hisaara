@@ -11,13 +11,14 @@ or submitted externally.
 |---|---|---|
 | Pitch deck (16 slides, selectable text) | `submission/HISAARA-pitch-deck.pdf` | 16 pages, 424 KB, 7,057 extractable characters, no placeholders, ≤10 MB/30 pages |
 | Editable deck source | `submission/deck.html` | Renders 16 `1280×720` slides via `node scripts/render-deck.mjs` |
-| Narrated demo (1080p) | `submission/HISAARA-demo.mp4` | 1920×1080, 166.46 s (2m46s), 3.9 MB, AAC narration + captions |
-| Exact narration / shot script | `submission/DEMO-SCRIPT.md` | 23 narration lines, 21 on-screen beats |
+| Narrated demo (1080p) | `submission/HISAARA-demo.mp4` | 1920×1080 @30fps, 178.0 s (2m58s), 20.1 MB, H.264 + stereo AAC, neural voiceover, burned-in captions |
+| Demo subtitles | `submission/HISAARA-demo.srt` | 17 cues, verified within 60 ms of the spoken audio |
+| Exact narration / shot script | `submission/DEMO-SCRIPT.md` | 17 narration lines, 17 on-screen beats, timecoded |
 | Manual real-microphone procedure | `submission/MANUAL-VOICE-VERIFICATION.md` | 2-minute script; typed fallback is disclosed in the video |
 | Feature classification | `submission/REQUIREMENTS-TRACEABILITY.md` | WORKING / PARTIAL / MISSING / CONFIGURATION REQUIRED |
 | Verification results | `submission/TEST-REPORT.md` | Unit, e2e, type, lint, build, Docker |
 | UI/UX audit screenshots | `submission/screenshots/audit-*.png` | 390×844 and 1440×900, all major screens |
-| Deck screenshots | `submission/screenshots/final-*.png` | Captured from the real recording run |
+| Film stills (1920×1080) | `submission/screenshots/film-*.png` | 9 frames extracted from the delivered `HISAARA-demo.mp4` itself |
 | Market research register | `docs/market-research-final.md` | Sourced figures + conflicting-estimate caveats |
 | Research sources | `docs/pitch-research.md` | Source list for the deck |
 
@@ -52,6 +53,6 @@ Originals also remain in `docs/` (`HISAARA-pitch-deck.pdf`, `HISAARA-demo.mp4`,
 
 ```
 node scripts/render-deck.mjs      # submission/HISAARA-pitch-deck.pdf
-node scripts/record-demo.mjs      # raw UI video + captions (needs :3201 dev server)
-node scripts/build-narration.mjs  # final narrated 1080p MP4 (macOS say + ffmpeg)
+npm run demo                      # neural voiceover → filmed take → final MP4 + SRT
+                                  # (needs a prod server on :3301, see DEMO-SCRIPT.md)
 ```

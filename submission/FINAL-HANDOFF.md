@@ -3,7 +3,7 @@
 ## What to share
 
 Send the files in `submission/` — primarily the 16-slide
-`HISAARA-pitch-deck.pdf` and the 2m46s narrated `HISAARA-demo.mp4`. Keep the
+`HISAARA-pitch-deck.pdf` and the 2m58s narrated `HISAARA-demo.mp4`. Keep the
 repository private unless you explicitly decide otherwise. The editable deck
 source is `submission/deck.html`; the exact voiceover is in
 `submission/DEMO-SCRIPT.md`.

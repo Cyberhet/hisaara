@@ -1,0 +1,67 @@
+1
+00:00:00,311 --> 00:00:10,335
+Seventy-four million Indians work from home, paid by the piece, on nothing but a spoken promise. No contract. No receipt. No proof.
+
+2
+00:00:11,632 --> 00:00:20,632
+When the contractor misremembers the rate, she has nothing to point at. Hisaara fixes that with the only tool she already has. Her voice.
+
+3
+00:00:21,600 --> 00:00:26,674
+No signup, no password, no setup. She types her name, and she is in.
+
+4
+00:00:27,276 --> 00:00:38,668
+One sentence. Rafiq bhai gave forty kurte, at eighteen rupees each. Hisaara handles Hindi, Hinglish, English and Gujarati, and does the arithmetic itself.
+
+5
+00:00:39,676 --> 00:00:49,129
+And there is no language model in this. The parser is deterministic, auditable, and incapable of hallucinating a number into someone's ledger.
+
+6
+00:00:50,056 --> 00:00:56,365
+Nothing is written until she confirms. Every command becomes a proposal she can reject.
+
+7
+00:00:57,189 --> 00:01:07,894
+It is now a shared record, with an append-only Work Fingerprint. Every delivery, payment and claim lands on one timeline, and nothing on it is ever overwritten.
+
+8
+00:01:08,840 --> 00:01:18,961
+Now the hard part of any two-sided product. Rafiq installs nothing. He opens a plain link, no app, no account, and acknowledges the same promise.
+
+9
+00:01:19,949 --> 00:01:31,085
+Real work is partial. Thirty-five delivered, three hundred paid. One sentence, two proposals. Earned six hundred thirty, outstanding three hundred thirty.
+
+10
+00:01:32,089 --> 00:01:43,525
+Then the disagreement. Rafiq says the rate was fifteen, and that he paid four hundred. Hisaara keeps both claims beside the original, never on top of it, and shows the gap.
+
+11
+00:01:44,585 --> 00:01:55,736
+She records the final three hundred thirty, and the balance clears. Then the part most demos fake. A real UPI QR, and a real pre-filled WhatsApp request.
+
+12
+00:01:56,743 --> 00:02:04,459
+Rafiq confirms from his side, and both of them hold the same receipt, carrying a QR anyone can verify independently.
+
+13
+00:02:05,360 --> 00:02:16,328
+And the question nobody can answer for her. What does this work actually pay? Thread and travel count. Groceries do not. Seventy-one rupees twenty-five an hour.
+
+14
+00:02:17,331 --> 00:02:27,730
+The Fair Rate Calculator runs both directions. Price a job before she accepts it, or work back from the pay she needs. A guess becomes a negotiating position.
+
+15
+00:02:28,724 --> 00:02:36,461
+She can also just ask. Kitna bakaya hai. The answer is spoken back, computed live from the real ledger.
+
+16
+00:02:37,359 --> 00:02:52,709
+All of it is real, and all of it is checked. Fifty-five hundred lines, thirty-six API routes, thirty-three passing tests, and an end-to-end run that drives both sides through this exact script. One command. No keys. No config.
+
+17
+00:02:53,762 --> 00:02:56,646
+Hisaara. Every promise, remembered.

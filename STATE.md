@@ -37,9 +37,10 @@ Last updated: 2026-11-29
   all pages 200).
 - Final deliverables in `submission/`: 16-slide selectable-text
   `HISAARA-pitch-deck.pdf` (source `deck.html`, renderer
-  `scripts/render-deck.mjs`), 166 s narrated 1080p `HISAARA-demo.mp4`
-  (captions + macOS `say` voiceover, generators `scripts/record-demo.mjs` and
-  `scripts/build-narration.mjs`), exact transcript, manual mic procedure,
+  `scripts/render-deck.mjs`), 178 s narrated 1080p30 `HISAARA-demo.mp4`
+  (real app filmed in a phone frame, neural `edge-tts` voiceover, burned-in
+  captions + `HISAARA-demo.srt`; pipeline `npm run demo`, sources in
+  `scripts/demo/`), exact transcript, manual mic procedure,
   traceability, test report and checklist. Market figures sourced in
   `docs/market-research-final.md`.
 

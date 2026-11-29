@@ -37,9 +37,10 @@ Priorities per hackathon spec: P0 must be complete+tested before P1/P2.
 - [ ] Public GitHub repo (user chose to keep it private; needs explicit authorization).
 - [x] Pitch deck PDF — `submission/HISAARA-pitch-deck.pdf` (16 slides,
       selectable text, no placeholders, sourced figures; source `submission/deck.html`).
-- [x] Demo recording — `submission/HISAARA-demo.mp4` (166 s / 2m46s, 1080p,
-      captions + local narration); exact transcript `submission/DEMO-SCRIPT.md`,
-      generators `scripts/record-demo.mjs` + `scripts/build-narration.mjs`.
+- [x] Demo recording — `submission/HISAARA-demo.mp4` (178 s / 2m58s, 1080p30,
+      H.264 + stereo AAC, neural voiceover, burned-in captions + `.srt`); the
+      app is filmed live in a phone frame on a branded stage. Exact transcript
+      `submission/DEMO-SCRIPT.md`; pipeline `npm run demo` (`scripts/demo/`).
       YouTube upload still needs your account.
 - [x] Submission package — `submission/SUBMISSION-CHECKLIST.md`, `TEST-REPORT.md`,
       `FINAL-HANDOFF.md`, `REQUIREMENTS-TRACEABILITY.md`, `MANUAL-VOICE-VERIFICATION.md`.

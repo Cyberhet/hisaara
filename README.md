@@ -127,7 +127,7 @@ built, ⬜ not built.
 | Main screen loads with no API keys/.env | ✅ | Verified — `.env.example` documents that nothing is required |
 | `.env.example` documents every env var | ✅ | `.env.example` — only optional vars exist, all documented |
 | Genuine voice input (not simulated) | ✅ | Real `SpeechRecognition` against the device microphone in `VoiceMic.tsx`; e2e tests use the always-present typed fallback only because headless Chromium has no microphone hardware, not because voice is faked |
-| YouTube demo ≤3 min | ✅ | `submission/HISAARA-demo.mp4` — 1080p, 166 s (2m46s), captions + local `say` narration; exact transcript in `submission/DEMO-SCRIPT.md`, generators in `scripts/record-demo.mjs` + `scripts/build-narration.mjs`. The recording uses the typed fallback (disclosed); real-mic steps are in `submission/MANUAL-VOICE-VERIFICATION.md`. Upload needs your account |
+| YouTube demo ≤3 min | ✅ | `submission/HISAARA-demo.mp4` — 1080p30, 178 s (2m58s), H.264 + stereo AAC, burned-in captions plus a `.srt`; neural voiceover (`en-US-BrianMultilingualNeural`). The app is filmed live in a phone frame — every number on screen is produced by the real app during the take. Exact transcript in `submission/DEMO-SCRIPT.md`; pipeline is `npm run demo` (`scripts/demo/`). The recording uses the typed fallback (disclosed); real-mic steps are in `submission/MANUAL-VOICE-VERIFICATION.md`. Upload needs your account |
 | Pitch deck (problem/solution/market/dependencies/risk/GTM) | ✅ | 16-slide `submission/HISAARA-pitch-deck.pdf` (source `submission/deck.html`), selectable text, no placeholders; sourced figures in `docs/market-research-final.md` and `docs/pitch-research.md`; targets labelled as proposed, not traction |
 | Public deployment (bonus) | ⬜ | Not deployed |
 
