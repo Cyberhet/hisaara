@@ -1,30 +1,37 @@
-# HISAARA — 2-minute manual microphone verification
+# Real Microphone Verification
 
-Automated tests inject transcripts through the typed fallback because headless
-Chromium has no microphone hardware. This procedure verifies the **real**
-browser speech path on a laptop/phone. Nothing here changes data permanently —
-use a fresh browser profile so the demo session is isolated.
+The demo video uses the **typed fallback** (Playwright with auto-typed text input), which is deterministic and reproducible. This document covers verifying the genuine `SpeechRecognition` API path.
 
-**Setup (20s):** Chrome or Edge, open `http://localhost:3000/speak`, allow
-microphone access when prompted, wear headphones (to avoid TTS echo), keep the
-typed fallback visible as a comparison.
+## Setup
 
-| Time | Say out loud | Expected result |
-|---|---|---|
-| 0:10 | "Rafiq ne 40 kurte diye, 18 rupaye ek ka." | Live transcription appears in the mic box; proposal card shows **40 kurte · ₹720**. |
-| 0:25 | Tap **Create agreement** only after reading the card. | Agreement appears; nothing was saved before the tap. |
-| 0:40 | "35 kurte de diye, 300 rupaye mile." | Two proposals: delivery 35 and payment ₹300. Confirm both. |
-| 0:55 | "Usne 15 rupaye ek ka bola tha." | Rate claim is logged as a **claim**, original ₹18 rate is unchanged. |
-| 1:10 | "Kitna bakaya hai?" | Spoken answer uses the real ledger balance (₹330 before settlement). |
-| 1:25 | "Rafiq ka kitna bakaya hai?" | Named-contractor answer resolves to the same real balance. |
-| 1:40 | "60 rupaye kaam ka kharcha." | Expense proposal of **₹60 work**; grocery wording stays out of True Earnings. |
-| 1:55 | "Kal yaad dila do." | Reminder proposal due tomorrow; appears on `/more`. |
+```bash
+npm install
+npm run build
+npm run dev    # or: npx next start
+```
 
-**Pass criteria:** transcription is live (not typed), each mutation stays a
-proposal until confirmed, and every spoken answer matches the number shown in
-the app. **Fail fallback:** if `SpeechRecognition` is unavailable or denied,
-the typed box remains fully functional — record that as an environment
-limitation, not a product failure.
+Open **http://localhost:3000** in a **real browser with microphone access** (not headless Chromium).
 
-Do not claim provider-verified payment: UPI QR generation and WhatsApp links
-are hand-offs; only mutual acknowledgment creates a confirmed receipt.
+## Test script (3 minutes)
+
+1. **Onboarding**: Type your name, tap Get started.
+2. **Speak**: Go to `/speak`. Tap the microphone button.
+3. **Hindi**: Say **"Rafiq bhai ne 40 kurte diye, 18 rupaye ek ka."** The app parses it and proposes ₹720. Confirm.
+4. **Hinglish**: Say **"35 kurte de diye, 300 rupaye mile."** Two proposals. Confirm both.
+5. **English**: Say **"Kitna bakaya hai?"** The app speaks back "Three hundred thirty rupees outstanding." — from the real ledger, not a script.
+6. **Gujarati**: Say **"ત્રણ હજાર બચાવો ફોનના માટે"** (save three thousand for phone in Gujarati). Proposal appears. Confirm.
+
+## What you're verifying
+
+- ✅ Microphone permission flows.
+- ✅ Live `SpeechRecognition` on the device.
+- ✅ Parser handles mixed Hindi/Hinglish/English/Gujarati.
+- ✅ Every proposal is confirmed before saving.
+- ✅ Voice answers (spoken TTS replies) come from the real database.
+
+## Notes
+
+- **No internet required**: everything runs locally (SQLite + Web Speech API).
+- **Audio output**: if TTS isn't heard, check system volume and browser audio permissions.
+- **Recognized text**: the input box shows what the browser heard; if recognition is poor, speak more clearly or use the typed fallback.
+- **Gujarati script**: the parser handles both romanized and native script; native script works for a few keywords (numbers and common work terms).
