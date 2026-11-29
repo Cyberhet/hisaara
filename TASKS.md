@@ -35,8 +35,10 @@ Priorities per hackathon spec: P0 must be complete+tested before P1/P2.
 
 ## Deliverables beyond code (blocked on user)
 - [ ] Public GitHub repo (needs explicit authorization to publish).
-- [ ] Pitch deck PDF (needs real market/GTM input — do not fabricate).
-- [ ] YouTube demo ≤3 min (needs a human on camera).
+- [ ] Pitch deck PDF — outline + sourced numbers drafted in
+      `docs/pitch-deck-outline.md`; needs real team/GTM/ask/metrics input.
+- [ ] YouTube demo ≤3 min — exact script in `docs/demo-script.md`; needs a
+      human on camera.
 - [ ] Public deployment (bonus).
 
 ## Always before marking something done

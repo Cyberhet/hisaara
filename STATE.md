@@ -29,6 +29,9 @@ Last updated: 2026-11-29
 - Tests: `npm test` 20 unit, `npm run test:e2e` 6 Playwright tests (full demo
   + voice/WhatsApp/deadline extensions), `tsc --noEmit`, `eslint`,
   `npm run build` all green. Schema migration verified against an old DB.
+- Docker image rebuilt after the schema change and `docker compose up`
+  smoke-tested (parse → agreement → deadline → linked reminder → spoken query,
+  all pages 200). Deck outline + demo script drafted in `docs/`.
 
 ## Known gaps (honest)
 - Gujarati coverage is a small keyword set; no Receipt OCR; no provider
