@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HISAARA — Every Promise, Remembered</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #17332b; font-family: Inter, "Helvetica Neue", Arial, sans-serif; }
+  .s { width: 1280px; height: 720px; padding: 58px 72px; background: #f8f5ee; color: #17332b; position: relative; page-break-after: always; overflow: hidden; }
+  .s:last-child { page-break-after: auto; }
+  .dark { background: #17332b; color: #f8f5ee; }
+  .k { font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: #1f6f5c; font-weight: 800; }
+  .dark .k { color: #d8b85c; }
+  h1 { font-family: Georgia, serif; font-size: 78px; line-height: 1.03; margin: 16px 0 10px; letter-spacing: -.02em; }
+  h2 { font-family: Georgia, serif; font-size: 44px; line-height: 1.1; margin: 10px 0 22px; }
+  h3 { font-family: Georgia, serif; font-size: 23px; margin: 0 0 8px; }
+  p { font-size: 19px; line-height: 1.45; margin: 0 0 12px; }
+  .lead { font-size: 25px; max-width: 1050px; }
+  .small { font-size: 13px; line-height: 1.4; color: #5b6b63; }
+  .dark .small { color: #bfd0c7; }
+  .gold { color: #d8b85c; }
+  .g { display: grid; gap: 18px; }
+  .g2 { grid-template-columns: 1fr 1fr; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .c { background: #fff; border: 1px solid #dfd9c9; border-radius: 18px; padding: 20px 22px; }
+  .dark .c { background: #21463b; border-color: #31594c; }
+  .stat { font-family: Georgia, serif; font-size: 46px; color: #1f6f5c; line-height: 1; }
+  .dark .stat { color: #d8b85c; }
+  .tag { display: inline-block; background: #e2ece5; color: #1f6f5c; border-radius: 999px; padding: 5px 13px; font-size: 13px; font-weight: 700; margin: 0 7px 7px 0; }
+  .shot { width: 100%; height: 360px; object-fit: cover; object-position: top center; border: 1px solid #dfd9c9; border-radius: 16px; background: #fff; }
+  .n { position: absolute; right: 72px; bottom: 26px; font-size: 13px; color: #8a948d; }
+  .f { position: absolute; left: 72px; bottom: 24px; font-size: 11px; color: #8a948d; max-width: 1050px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #dfd9c9; vertical-align: top; }
+  th { color: #1f6f5c; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  ul { margin: 0; padding-left: 22px; font-size: 18px; line-height: 1.5; }
+  li { margin-bottom: 7px; }
+  .note { font-size: 12px; color: #1f6f5c; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<section class="s dark">
+  <div class="k">Caffeinating · Ahmedabad, Gujarat</div>
+  <h1>HISAARA</h1>
+  <div class="lead gold">Every Promise, Remembered.</div>
+  <p style="margin-top:34px;max-width:900px">A voice-first work and financial record for India's home-based stitching, embroidery, packing and piece-rate workers.</p>
+  <div class="small" style="margin-top:40px">Working prototype · private repository · proposed pilot, not existing traction</div>
+  <div class="n">01</div>
+</section>
+
+<section class="s">
+  <div class="k">Problem</div>
+  <h2>The agreement lives in someone else's notebook</h2>
+  <div class="g g3">
+    <div class="c"><div class="stat">~90%</div><p>Of India's workforce is informally employed. ILO/IHD, India Employment Report 2024.</p></div>
+    <div class="c"><div class="stat">74M</div><p>Home-based workers — 44M women, 14% of employment. WIEGO headline; a narrower 2017–18 estimate is 41.9M, not blended here.</p></div>
+    <div class="c"><div class="stat">₹0</div><p>Shared record when a delivery or payment is disputed. It becomes "my note versus yours".</p></div>
+  </div>
+  <p class="lead" style="margin-top:28px">Terms are spoken. Deliveries and payments are remembered. Neither side has a durable, shared proof.</p>
+  <div class="f">Sources: WIEGO home-based workers page; Chen &amp; Sinha, WIEGO 2016. The older 37.4M estimate is not blended with the 74M headline.</div>
+  <div class="n">02</div>
+</section>
+
+<section class="s">
+  <div class="k">Who we serve</div>
+  <h2>One worker, many spoken promises</h2>
+  <div class="g g2">
+    <div class="c"><h3>Primary users</h3><p>Home-based stitching, embroidery, packing and piece-rate workers — mostly women, working through contractors and sub-contractors rather than a single employer.</p></div>
+    <div class="c"><h3>Initial market</h3><p>Ahmedabad, Gujarat. SEWA/WIEGO documented this exact home-based-worker population in the city; public sources give no hard Gujarat headcount, so we size from transparent assumptions instead.</p></div>
+  </div>
+  <p style="margin-top:18px">A WIEGO/SEWA city study recorded <strong>35,049 garment workers</strong> and 31,689 agarbatti rollers among Ahmedabad SEWA members in 2012 — evidence of a dense ecosystem, not a current market count.</p>
+  <p class="small">Wage context ≈₹6,000/month; Ahmedabad piece rates ≈₹10/piece (older, qualitative sources). Used only as sizing assumptions.</p>
+  <div class="f">Sources: WIEGO/SEWA IEMS Ahmedabad (2014, fieldwork 2012); WIEGO five-city study 2022; Quartz 2017 citing WIEGO; SEWA campaign brief 2022. Full source register: docs/market-research-final.md.</div>
+  <div class="n">03</div>
+</section>
+
+<section class="s">
+  <div class="k">Why voice, why now</div>
+  <h2>Typing is the wrong interface for this work</h2>
+  <div class="g g2">
+    <div class="c"><div class="stat">35–44%</div><p>Women's smartphone ownership in India versus higher male ownership; rural women about 26%. GSMA Mobile Gender Gap Report, 2024/25.</p></div>
+    <div class="c"><div class="stat">0% → 72%</div><p>Low-literacy users completing a mobile task with a text UI versus a spoken-dialog UI in a controlled study. Supporting evidence, not a measurement of HISAARA users. Medhi et al., ~2011.</p></div>
+  </div>
+  <p class="lead" style="margin-top:26px">UPI crossed <strong>131B transactions</strong> in FY24–25. A digital money trail is realistic — but an outage or a QR scan is never proof of payment.</p>
+  <div class="f">Sources: GSMA Mobile Gender Gap Report 2024/25; Medhi et al., ACM ToCHI ~2011; BCG UPI report FY2024–25; Business Standard/ORF on UPI outages 2025.</div>
+  <div class="n">04</div>
+</section>
+
+<section class="s dark">
+  <div class="k">Solution</div>
+  <h2>Four pillars, one shared record</h2>
+  <div class="g g2">
+    <div class="c"><h3 class="gold">Living Promise</h3><p>Speak an order, review a proposal, confirm, share a link. The contractor acknowledges without installing an app.</p></div>
+    <div class="c"><h3 class="gold">Work Fingerprint</h3><p>Append-only timeline of deliveries, payments, claims and corrections. The original entry never disappears.</p></div>
+    <div class="c"><h3 class="gold">Hisaab Milao</h3><p>Conflicting rate and payment claims sit beside the original and are diffed: ₹120 and ₹100 in the demo.</p></div>
+    <div class="c"><h3 class="gold">True Earnings</h3><p>Only work costs reduce earnings: ₹71.25/hour in the demo. Fair Rate Calculator estimates or reverse-engineers a rate.</p></div>
+  </div>
+  <div class="n">05</div>
+</section>
+
+<section class="s">
+  <div class="k">Living Promise</div>
+  <h2>One sentence becomes a confirmable promise</h2>
+  <img class="shot" src="../submission/screenshots/final-speak.png">
+  <p style="margin-top:14px">"Rafiq bhai ne 40 kurte diye, 18 rupaye ek ka" → <strong>₹720 proposal</strong>. The record is written only after the worker taps confirm; the share link lets the contractor acknowledge with no login.</p>
+  <div class="n">06</div>
+</section>
+
+<section class="s">
+  <div class="k">Work Fingerprint</div>
+  <h2>Every event, in order, with its proof</h2>
+  <img class="shot" src="../submission/screenshots/final-work.png">
+  <p style="margin-top:14px">Delivery progress, outstanding balance and a chronological timeline are computed from the same records. Per-contractor rollups and delivery deadlines create reminders automatically.</p>
+  <div class="n">07</div>
+</section>
+
+<section class="s">
+  <div class="k">Promise Drift · Hisaab Milao</div>
+  <h2>Disagreement becomes a number, not a fight</h2>
+  <img class="shot" src="../submission/screenshots/final-disputes.png">
+  <p style="margin-top:14px">A ₹15 rate claim against the ₹18 original is shown as <strong>₹120</strong> across 40 pieces; a ₹400 payment claim against ₹300 received is shown as <strong>₹100</strong>. Both originals stay intact.</p>
+  <div class="n">08</div>
+</section>
+
+<section class="s">
+  <div class="k">Payments &amp; receipts</div>
+  <h2>Real hand-offs, honest proof tiers</h2>
+  <img class="shot" src="../submission/screenshots/final-money.png">
+  <p style="margin-top:14px">UPI QR and prefilled WhatsApp requests are genuine hand-offs. A receipt becomes mutually verified only when both sides acknowledge it — never because a QR was generated.</p>
+  <div class="n">09</div>
+</section>
+
+<section class="s dark">
+  <div class="k">True Earnings · Fair Rate</div>
+  <h2>What the hour is actually worth</h2>
+  <img class="shot" src="../submission/screenshots/final-insights.png">
+  <p style="margin-top:14px">₹630 earned minus ₹60 of work expense, over 8 hours, is <strong class="gold">₹71.25/hour</strong>. Groceries are excluded. The calculator also answers: what piece rate do I need for a target hourly pay?</p>
+  <div class="n">10</div>
+</section>
+
+<section class="s">
+  <div class="k">Voice assistant</div>
+  <h2>Ask in Hinglish, get an answer from the ledger</h2>
+  <img class="shot" src="../submission/screenshots/final-speak-query.png">
+  <p style="margin-top:14px">"Kitna bakaya hai?" and "Rafiq ka kitna bakaya hai?" are answered from real records and spoken aloud. Multi-order utterances, corrections, reminders, savings goals and WhatsApp pastes all remain confirmable proposals.</p>
+  <div class="n">11</div>
+</section>
+
+<section class="s">
+  <div class="k">Market · bottom-up</div>
+  <h2>Transparent targets, not claimed traction</h2>
+  <table>
+    <tr><th>Stage</th><th>Proposed workers</th><th>Implied penetration</th><th>Annual wage flow represented*</th></tr>
+    <tr><td>Ahmedabad pilot</td><td>100</td><td>0.29% of 2012 SEWA garment-member pool</td><td>₹7.2 lakh</td></tr>
+    <tr><td>Gujarat expansion</td><td>1,000</td><td>~0.03–0.05% of a crude state allocation</td><td>₹72 lakh</td></tr>
+    <tr><td>India, 3-year aspiration</td><td>100,000</td><td>0.14% of 74M / 0.24% of 41.9M</td><td>₹7.2 crore</td></tr>
+  </table>
+  <p class="small" style="margin-top:16px">*Assumption: ₹6,000/month × 12 months (qualitative wage context). Wage flow represented in the record — <strong>not revenue, users, or traction</strong>. All adoption numbers are proposed targets; no Gujarat home-based-worker headcount exists. Sources: WIEGO [3][5], WIEGO/SEWA Ahmedabad [7].</p>
+  <div class="n">12</div>
+</section>
+
+<section class="s">
+  <div class="k">Go-to-market</div>
+  <h2>Enter through the groups workers already trust</h2>
+  <div class="g g3">
+    <div class="c"><h3>Community</h3><p>Self-help groups · worker associations · local garment-worker networks.</p></div>
+    <div class="c"><h3>Partners</h3><p>NGOs and community demonstrations; regional-language onboarding.</p></div>
+    <div class="c"><h3>Referrals</h3><p>Contractor referrals through the share link — each promise invites the other side in.</p></div>
+  </div>
+  <p style="margin-top:24px">No partnerships are claimed. These are proposed channels for the pilot, chosen because the product's trust boundary already crosses worker and contractor.</p>
+  <div class="n">13</div>
+</section>
+
+<section class="s dark">
+  <div class="k">Impact measurement</div>
+  <h2>Targets we would measure in the pilot</h2>
+  <div class="g g3">
+    <div class="c"><div class="stat">70%</div><p>Successful first voice order</p></div>
+    <div class="c"><div class="stat">50%</div><p>30-day retention</p></div>
+    <div class="c"><div class="stat">95%</div><p>Confirmed transaction accuracy</p></div>
+    <div class="c"><div class="stat">50%</div><p>Reduction in order-recording time</p></div>
+    <div class="c"><div class="stat">60%</div><p>Improved payment-tracking confidence</p></div>
+    <div class="c"><h3 class="gold">How</h3><p>Before/after task timing, confirmation logs, and worker-reported confidence. No results exist yet.</p></div>
+  </div>
+  <div class="n">14</div>
+</section>
+
+<section class="s">
+  <div class="k">Dependencies &amp; risk</div>
+  <h2>Built to fail safely</h2>
+  <table>
+    <tr><th>Dependency</th><th>Risk</th><th>Fallback already built</th></tr>
+    <tr><td>Browser Web Speech API</td><td>Mic denied or unsupported</td><td>Typed box always visible; deterministic parser</td></tr>
+    <tr><td>UPI / bank rails</td><td>Outages, failed payments</td><td>QR is a hand-off; mutual acknowledgment required</td></tr>
+    <tr><td>WhatsApp</td><td>Format or channel changes</td><td>Real wa.me links; paste-import strips export prefixes</td></tr>
+    <tr><td>SQLite local demo</td><td>No multi-device sync yet</td><td>Isolated sessions; share/receipt links cross the boundary</td></tr>
+    <tr><td>OCR / cloud services</td><td>Cost, privacy, accuracy</td><td>Not used; manual receipt links + verification QR</td></tr>
+  </table>
+  <p class="small" style="margin-top:14px">20+ unit tests, 6 end-to-end tests, production build and Docker smoke test pass. Screenshots in this deck come from the running application.</p>
+  <div class="n">15</div>
+</section>
+
+<section class="s dark">
+  <div class="k">Caffeinating</div>
+  <h1>Every promise,<br>remembered.</h1>
+  <div class="lead gold" style="margin-top:18px">HISAARA · Ahmedabad pilot · proposed, not yet launched</div>
+  <p class="small" style="margin-top:44px">Voice-first work and financial management for India's home-based piece-rate workers. Private repository; no published app, uploads or submissions yet.</p>
+  <div class="n">16</div>
+</section>
+
+</body>
+</html>

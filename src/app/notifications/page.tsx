@@ -41,6 +41,11 @@ export default function NotificationsPage() {
                   <div>
                     <p className="text-sm text-ink">{n.message}</p>
                     <p className="mt-1 text-xs text-ink-soft">{new Date(n.created_at).toLocaleString("en-IN")}</p>
+                    {n.agreement_id && (
+                      <Link href={`/work/${n.agreement_id}`} onClick={() => !n.read_at && markRead(n.id)} className="mt-1 inline-block text-xs font-medium text-emerald underline">
+                        Open promise
+                      </Link>
+                    )}
                   </div>
                 </div>
                 {!n.read_at && (
@@ -50,13 +55,7 @@ export default function NotificationsPage() {
                 )}
               </Card>
             );
-            return n.agreement_id ? (
-              <Link key={n.id} href={`/work/${n.agreement_id}`} onClick={() => !n.read_at && markRead(n.id)}>
-                {body}
-              </Link>
-            ) : (
-              <div key={n.id}>{body}</div>
-            );
+            return <div key={n.id}>{body}</div>;
           })
         )}
       </div>

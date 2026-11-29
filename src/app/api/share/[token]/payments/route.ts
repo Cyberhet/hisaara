@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { checkDuplicatePayment, getAgreementByShareToken, recordPayment } from "@/lib/repo/agreements";
 import { parseBody, notFound } from "@/lib/api";
 import { paymentSchema } from "@/lib/validation";
+import { withIdempotency } from "@/lib/repo/idempotency";
 
 // Contractor independently records a payment they made — this is how the
 // demo's "independently acknowledge settlement" step is satisfied: the
@@ -13,13 +14,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   const agreement = getAgreementByShareToken(token);
   if (!agreement) return notFound("Link not found or expired");
 
-  const duplicateOf = checkDuplicatePayment(agreement.id, parsed.data.amountPaise);
-  const payment = recordPayment({
-    agreementId: agreement.id,
-    amountPaise: parsed.data.amountPaise,
-    method: parsed.data.method,
-    kind: parsed.data.kind,
-    recordedBy: "contractor",
+  const result = withIdempotency(`payment:contractor:${agreement.id}`, parsed.data.idempotencyKey, () => {
+    const duplicateOf = checkDuplicatePayment(agreement.id, parsed.data.amountPaise);
+    const payment = recordPayment({
+      agreementId: agreement.id,
+      amountPaise: parsed.data.amountPaise,
+      method: parsed.data.method,
+      kind: parsed.data.kind,
+      recordedBy: "contractor",
+    });
+    return { payment, possibleDuplicateOf: duplicateOf?.id ?? null };
   });
-  return NextResponse.json({ payment, possibleDuplicateOf: duplicateOf?.id ?? null }, { status: 201 });
+  return NextResponse.json(result.response, { status: result.created ? 201 : 200 });
 }

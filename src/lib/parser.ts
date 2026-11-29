@@ -72,12 +72,17 @@ function splitClauses(text: string): string[] {
     .filter((c) => c.length > 0);
 }
 
+const AMOUNT_TOKEN = String.raw`(?:\d+(?:\.\d+)?|[a-zA-Z]+)(?:\s+(?:sau|hundred|hazaar|hazar|thousand|lakh|lac))?`;
+
 function findAmountPaise(clause: string): number | null {
-  const near = clause.match(new RegExp(`(\\d+(?:\\.\\d+)?)\\s*${RUPEE_WORD.source}|${RUPEE_WORD.source}\\s*(\\d+(?:\\.\\d+)?)`, "i"));
-  if (!near) return null;
-  const n = near[1] ?? near[3];
-  if (!n) return null;
-  return rupeesToPaise(parseFloat(n));
+  if (/[-−]\s*\d/.test(clause)) return null; // never turn "-100 rupaye" into +₹100
+  // Accept digits or number-words immediately next to the currency word, so
+  // "atharah rupaye" is ₹18 and "40 kurte ... atharah rupaye" isn't ₹40.
+  const near = clause.match(new RegExp(`(${AMOUNT_TOKEN})\\s*${RUPEE_WORD.source}|${RUPEE_WORD.source}\\s*(${AMOUNT_TOKEN})`, "i"));
+  const token = near?.[1] ?? near?.[2];
+  if (!token) return null;
+  const n = extractFirstNumber(token);
+  return n ? rupeesToPaise(n.value) : null;
 }
 
 function guessItemAfterNumber(clause: string, numberIndex: number, numberLength: number): string | null {

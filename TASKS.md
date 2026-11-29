@@ -22,10 +22,10 @@ Priorities per hackathon spec: P0 must be complete+tested before P1/P2.
 - [x] `agreements.due_at` with in-place DB migration + deadline form and
       linked reminders on `/work`.
 - [x] Contractor summary rollup on `/work`.
-- [x] Unit tests (19) and e2e (6) covering all new flows.
+- [x] Unit tests (33, incl. adversarial voice + backend hardening) and e2e (6) covering all new flows.
 - [x] Gujarati voice keywords (romanized orders + script keywords/digits);
       full grammar remains out of scope.
-- [ ] Receipt OCR (feasibility check first — may stay out of scope honestly).
+- [x] Receipt OCR evaluated and honestly left out of scope (MISSING); manual receipt links + verification QR ship instead.
 
 ## P2 (explicitly lower priority per spec)
 - [ ] Automated WhatsApp Business integration.
@@ -33,14 +33,17 @@ Priorities per hackathon spec: P0 must be complete+tested before P1/P2.
 - [ ] Background push notifications.
 - [ ] Advanced offline speech handling.
 
-## Deliverables beyond code (blocked on user)
-- [ ] Public GitHub repo (needs explicit authorization to publish).
-- [x] Pitch deck PDF — `docs/HISAARA-pitch-deck.pdf` (10 slides, sourced
-      numbers, honest placeholders for team/GTM/ask/metrics).
-- [x] Demo recording — `docs/HISAARA-demo.mp4` (42s captioned screen capture,
-      silent/no human narration); script `docs/demo-script.md`, generator
-      `scripts/record-demo.mjs`. YouTube upload still needs your account.
-- [ ] Public deployment (bonus).
+## Deliverables beyond code
+- [ ] Public GitHub repo (user chose to keep it private; needs explicit authorization).
+- [x] Pitch deck PDF — `submission/HISAARA-pitch-deck.pdf` (16 slides,
+      selectable text, no placeholders, sourced figures; source `submission/deck.html`).
+- [x] Demo recording — `submission/HISAARA-demo.mp4` (166 s / 2m46s, 1080p,
+      captions + local narration); exact transcript `submission/DEMO-SCRIPT.md`,
+      generators `scripts/record-demo.mjs` + `scripts/build-narration.mjs`.
+      YouTube upload still needs your account.
+- [x] Submission package — `submission/SUBMISSION-CHECKLIST.md`, `TEST-REPORT.md`,
+      `FINAL-HANDOFF.md`, `REQUIREMENTS-TRACEABILITY.md`, `MANUAL-VOICE-VERIFICATION.md`.
+- [ ] Public deployment (bonus; needs authorization).
 
 ## Always before marking something done
 - Run `npm test`, `npm run test:e2e`, `tsc`, `eslint`, `npm run build`.

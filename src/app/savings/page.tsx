@@ -34,6 +34,7 @@ export default function SavingsPage() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [budgetCategory, setBudgetCategory] = useState<string>("work");
   const [budgetLimit, setBudgetLimit] = useState("");
+  const [error, setError] = useState("");
 
   function load() {
     api<{ goals: Goal[] }>("/api/savings/goals").then((r) => setGoals(r.goals));
@@ -65,13 +66,24 @@ export default function SavingsPage() {
   async function contribute(goalId: string) {
     const amount = window.prompt("How much did you save? (₹)");
     if (!amount) return;
-    await api(`/api/savings/goals/${goalId}/contributions`, { method: "POST", body: JSON.stringify({ amountPaise: rupeesToPaise(Number(amount)) }) });
-    load();
+    const rupees = Number(amount);
+    if (!Number.isFinite(rupees) || rupees <= 0) {
+      setError("Enter a positive amount in rupees.");
+      return;
+    }
+    try {
+      setError("");
+      await api(`/api/savings/goals/${goalId}/contributions`, { method: "POST", body: JSON.stringify({ amountPaise: rupeesToPaise(rupees) }) });
+      load();
+    } catch {
+      setError("Could not record that contribution. Try again.");
+    }
   }
 
   return (
     <div>
       <PageHeader title="Savings" subtitle="Goals and progress" />
+      {error && <p className="px-5 pb-2 text-sm text-red-700" role="alert">{error}</p>}
       <div className="space-y-5 px-5">
         <Card>
           <form onSubmit={createGoal} className="flex gap-2">

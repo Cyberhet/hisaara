@@ -36,7 +36,7 @@ export default function MoneyPage() {
   }
 
   const outstandingRows = (rows ?? []).filter((r) => r.ledger.outstandingPaise > 0);
-  const settledRows = (rows ?? []).filter((r) => r.ledger.outstandingPaise <= 0);
+  const settledRows = (rows ?? []).filter((r) => r.ledger.outstandingPaise <= 0 && r.ledger.totalPaidPaise > 0);
 
   return (
     <div>

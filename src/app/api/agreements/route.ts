@@ -4,7 +4,7 @@ import { createAgreement, listAgreementsForWorker, getLedger } from "@/lib/repo/
 import { getContractor } from "@/lib/repo/contractors";
 import { parseBody, unauthorized } from "@/lib/api";
 import { createAgreementSchema } from "@/lib/validation";
-import { getIdempotentResponse, saveIdempotentResponse } from "@/lib/repo/idempotency";
+import { withIdempotency } from "@/lib/repo/idempotency";
 import { getWorker } from "@/lib/repo/workers";
 
 export async function GET() {
@@ -23,18 +23,16 @@ export async function POST(req: Request) {
   const workerId = await getWorkerId();
   if (!getWorker(workerId)) return unauthorized("Complete onboarding first");
 
-  const cached = getIdempotentResponse(parsed.data.idempotencyKey);
-  if (cached) return NextResponse.json(cached);
-
-  const agreement = createAgreement({
-    workerId,
-    contractorName: parsed.data.contractorName,
-    contractorPhone: parsed.data.contractorPhone,
-    item: parsed.data.item,
-    quantity: parsed.data.quantity,
-    unitRatePaise: parsed.data.unitRatePaise,
+  const result = withIdempotency(`agreement:create:${workerId}`, parsed.data.idempotencyKey, () => {
+    const agreement = createAgreement({
+      workerId,
+      contractorName: parsed.data.contractorName,
+      contractorPhone: parsed.data.contractorPhone,
+      item: parsed.data.item,
+      quantity: parsed.data.quantity,
+      unitRatePaise: parsed.data.unitRatePaise,
+    });
+    return { agreement };
   });
-  const response = { agreement };
-  saveIdempotentResponse(parsed.data.idempotencyKey, response);
-  return NextResponse.json(response, { status: 201 });
+  return NextResponse.json(result.response, { status: result.created ? 201 : 200 });
 }

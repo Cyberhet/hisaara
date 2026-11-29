@@ -3,7 +3,7 @@ import { getWorkerId } from "@/lib/session";
 import { checkDuplicatePayment, getAgreement, listPayments, recordPayment } from "@/lib/repo/agreements";
 import { parseBody, notFound, unauthorized } from "@/lib/api";
 import { paymentSchema } from "@/lib/validation";
-import { getIdempotentResponse, saveIdempotentResponse } from "@/lib/repo/idempotency";
+import { withIdempotency } from "@/lib/repo/idempotency";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -23,18 +23,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!agreement) return notFound();
   if (agreement.worker_id !== workerId) return unauthorized();
 
-  const cached = getIdempotentResponse(parsed.data.idempotencyKey);
-  if (cached) return NextResponse.json(cached);
-
-  const duplicateOf = checkDuplicatePayment(id, parsed.data.amountPaise);
-  const payment = recordPayment({
-    agreementId: id,
-    amountPaise: parsed.data.amountPaise,
-    method: parsed.data.method,
-    kind: parsed.data.kind,
-    recordedBy: "worker",
+  const result = withIdempotency(`payment:worker:${id}`, parsed.data.idempotencyKey, () => {
+    const duplicateOf = checkDuplicatePayment(id, parsed.data.amountPaise);
+    const payment = recordPayment({
+      agreementId: id,
+      amountPaise: parsed.data.amountPaise,
+      method: parsed.data.method,
+      kind: parsed.data.kind,
+      recordedBy: "worker",
+    });
+    return { payment, possibleDuplicateOf: duplicateOf?.id ?? null };
   });
-  const response = { payment, possibleDuplicateOf: duplicateOf?.id ?? null };
-  saveIdempotentResponse(parsed.data.idempotencyKey, response);
-  return NextResponse.json(response, { status: 201 });
+  return NextResponse.json(result.response, { status: result.created ? 201 : 200 });
 }

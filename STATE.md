@@ -26,19 +26,33 @@ Last updated: 2026-11-29
   deadline form that creates a linked reminder; `/speak` has WhatsApp
   paste-import. `agreements.due_at` migrates existing DBs in place.
 - Docker: multi-stage image, named volume, no required env vars.
-- Tests: `npm test` 20 unit, `npm run test:e2e` 6 Playwright tests (full demo
+- Tests: `npm test` 33 unit, `npm run test:e2e` 6 Playwright tests (full demo
   + voice/WhatsApp/deadline extensions), `tsc --noEmit`, `eslint`,
-  `npm run build` all green. Schema migration verified against an old DB.
+  `npm run build` all green on the final tree. Schema migration verified
+  against an old DB.
+- Adversarial API hardening: atomic per-worker idempotency, validated/bounded
+  mutations, narrow public receipt payload, session UUID validation, DB CHECKs.
 - Docker image rebuilt after the schema change and `docker compose up`
   smoke-tested (parse → agreement → deadline → linked reminder → spoken query,
-  all pages 200). Deliverables generated: 10-slide
-  `docs/HISAARA-pitch-deck.pdf`, 42s captioned `docs/HISAARA-demo.mp4`
-  (screen-only, no human narration), generator `scripts/record-demo.mjs`.
+  all pages 200).
+- Final deliverables in `submission/`: 16-slide selectable-text
+  `HISAARA-pitch-deck.pdf` (source `deck.html`, renderer
+  `scripts/render-deck.mjs`), 166 s narrated 1080p `HISAARA-demo.mp4`
+  (captions + macOS `say` voiceover, generators `scripts/record-demo.mjs` and
+  `scripts/build-narration.mjs`), exact transcript, manual mic procedure,
+  traceability, test report and checklist. Market figures sourced in
+  `docs/market-research-final.md`.
 
 ## Known gaps (honest)
-- Gujarati coverage is a small keyword set; no Receipt OCR; no provider
-  verification webhook; no background push/offline speech (P2).
-- GitHub push, pitch deck, demo video need the user's input/authorization.
+- Gujarati coverage is a small keyword set; native Devanagari/Gujarati
+  sentences and future-tense promises are not reliably parsed. Every mutation
+  still needs an explicit confirm, but live demos should use the documented
+  Hinglish phrases. No Receipt OCR; no provider verification webhook; no
+  background push/offline speech (P2).
+- No multi-device sync, no login beyond session-cookie capability, share links
+  cannot be revoked, and desktop uses a centred mobile-width layout.
+- GitHub publication, YouTube upload, form submission and public deployment
+  need the user's authorization; none was performed.
 
 ## Fixed bugs worth remembering
 - `VoiceMic` browser-feature detection must never branch the initial render

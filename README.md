@@ -99,7 +99,7 @@ built, ⬜ not built.
 
 | # | Required feature | Status | Evidence |
 |---|---|---|---|
-| 1 | Voice engine (real mic, Hindi/Hinglish/English, Gujarati *where supported*, transcription, structured extraction, spoken confirmation, typed fallback) | 🟡 | `src/components/VoiceMic.tsx` (Web Speech API mic + TTS, typed fallback), `src/lib/parser.ts` + `test/unit/{parser,voice-extensions}.test.ts` (multi-order parsing, spoken clarification, self-correction, queries). basic Gujarati covers romanized orders, script keywords and digits (`test/unit/voice-extensions.test.ts`), not full grammar; unrecognized free-form text is surfaced for retyping rather than full dialogue. |
+| 1 | Voice engine (real mic, Hindi/Hinglish/English, Gujarati *where supported*, transcription, structured extraction, spoken confirmation, typed fallback) | 🟡 | `src/components/VoiceMic.tsx` (Web Speech API mic + TTS, typed fallback), `src/lib/parser.ts` + `test/unit/{parser,voice-extensions}.test.ts` (multi-order parsing, spoken clarification, self-correction, queries). basic Gujarati covers romanized orders, script keywords and digits; spoken number-words with multipliers ("chaalis", "paanch sau", "ek hazaar") and mixed Hinglish/English orders are covered in `test/unit/voice-adversarial.test.ts`, not full grammar; unrecognized free-form text is surfaced for retyping rather than full dialogue. |
 | 2 | Living Promise (voice→agreement, shareable link, contractor ack/correct without install) | ✅ | `src/lib/repo/agreements.ts:createAgreement`, `src/app/share/[token]/page.tsx`, e2e test steps 2–3 |
 | 3 | Work Fingerprint (chronological history) | ✅ | `agreement_events` table, `src/components/Timeline.tsx`, `src/lib/eventText.ts` |
 | 4 | Payment management (partial/advance, requests, UPI QR, cash ack) | ✅ | `src/app/money/[id]/page.tsx`, `src/lib/upi.ts`, `src/components/QrCode.tsx` |
@@ -127,8 +127,8 @@ built, ⬜ not built.
 | Main screen loads with no API keys/.env | ✅ | Verified — `.env.example` documents that nothing is required |
 | `.env.example` documents every env var | ✅ | `.env.example` — only optional vars exist, all documented |
 | Genuine voice input (not simulated) | ✅ | Real `SpeechRecognition` against the device microphone in `VoiceMic.tsx`; e2e tests use the always-present typed fallback only because headless Chromium has no microphone hardware, not because voice is faked |
-| YouTube demo ≤3 min | 🟡 | Captioned screen recording `docs/HISAARA-demo.mp4` (42s, silent — no human narration), script in `docs/demo-script.md`, generator in `scripts/record-demo.mjs`; YouTube upload needs your account |
-| Pitch deck (problem/solution/market/dependencies/risk/GTM) | ✅ | 10-slide `docs/HISAARA-pitch-deck.pdf` (source `docs/deck.html`), numbers sourced in `docs/pitch-research.md`; slides needing your team/GTM/ask/metrics are honestly marked |
+| YouTube demo ≤3 min | ✅ | `submission/HISAARA-demo.mp4` — 1080p, 166 s (2m46s), captions + local `say` narration; exact transcript in `submission/DEMO-SCRIPT.md`, generators in `scripts/record-demo.mjs` + `scripts/build-narration.mjs`. The recording uses the typed fallback (disclosed); real-mic steps are in `submission/MANUAL-VOICE-VERIFICATION.md`. Upload needs your account |
+| Pitch deck (problem/solution/market/dependencies/risk/GTM) | ✅ | 16-slide `submission/HISAARA-pitch-deck.pdf` (source `submission/deck.html`), selectable text, no placeholders; sourced figures in `docs/market-research-final.md` and `docs/pitch-research.md`; targets labelled as proposed, not traction |
 | Public deployment (bonus) | ⬜ | Not deployed |
 
 ## What's deliberately not built

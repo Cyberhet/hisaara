@@ -4,6 +4,12 @@ import { findOrCreateContractor, getContractor } from "@/lib/repo/contractors";
 import { createNotification } from "@/lib/repo/notifications";
 import { createReminder } from "@/lib/repo/reminders";
 import { earnedPaise, outstandingPaise, paymentDiscrepancyPaise, rateDiscrepancyPaise } from "@/lib/drift";
+import {
+  CorrectionField,
+  MAX_MONEY_PAISE,
+  normalizeCorrectionValue,
+  normalizeDueAt,
+} from "@/lib/validation";
 
 export interface Agreement {
   id: string;
@@ -41,6 +47,16 @@ export interface Payment {
   receipt_token: string | null;
   created_at: string;
   acknowledged_at: string | null;
+}
+
+/** A receipt is a public capability link. It deliberately exposes no share
+ * token (which would grant write access) and no full agreement payload. */
+export interface ReceiptView {
+  payment: Pick<
+    Payment,
+    "id" | "agreement_id" | "amount_paise" | "method" | "kind" | "status" | "recorded_by" | "created_at" | "acknowledged_at"
+  >;
+  item: string;
 }
 
 function logEvent(agreementId: string, type: string, actor: "worker" | "contractor" | "system", payload: object): void {
@@ -87,12 +103,13 @@ export function findAgreementByContractorName(workerId: string, name: string): A
   }
   // Fall back to any agreement (even settled) for that contractor, so a
   // correction/query about a finished order still resolves.
+  const literalName = name.replace(/[\\%_]/g, "\\$&");
   const row = db
     .prepare(
       `SELECT a.* FROM agreements a JOIN contractors c ON c.id = a.contractor_id
-       WHERE a.worker_id = ? AND c.name LIKE ? ORDER BY a.created_at DESC LIMIT 1`
+       WHERE a.worker_id = ? AND c.name LIKE ? ESCAPE '\\' ORDER BY a.created_at DESC LIMIT 1`
     )
-    .get(workerId, `%${name}%`) as Agreement | undefined;
+    .get(workerId, `%${literalName}%`) as Agreement | undefined;
   return row ?? null;
 }
 
@@ -105,21 +122,26 @@ export function getMostRecentAgreement(workerId: string): Agreement | null {
  * deadline is only ever set by the worker — never inferred from voice of
  * the other party. */
 export function setAgreementDeadline(id: string, dueAt: string): Agreement {
-  const agreement = getAgreement(id);
-  if (!agreement) throw new Error("not_found");
-  const firstDeadline = agreement.due_at === null;
-  getDb().prepare("UPDATE agreements SET due_at = ? WHERE id = ?").run(dueAt, id);
-  logEvent(id, "deadline_set", "worker", { dueAt });
-  if (firstDeadline) {
-    const contractor = getContractor(agreement.contractor_id);
-    createReminder(
-      agreement.worker_id,
-      `Deliver ${agreement.quantity} ${agreement.item} to ${contractor?.name ?? "contractor"} by ${dueAt.slice(0, 10)}.`,
-      dueAt,
-      id
-    );
-  }
-  return getAgreement(id)!;
+  const db = getDb();
+  const normalized = normalizeDueAt(dueAt);
+  const run = db.transaction(() => {
+    const agreement = getAgreement(id);
+    if (!agreement) throw new Error("not_found");
+    const firstDeadline = agreement.due_at === null;
+    db.prepare("UPDATE agreements SET due_at = ? WHERE id = ?").run(normalized, id);
+    logEvent(id, "deadline_set", "worker", { dueAt: normalized });
+    if (firstDeadline) {
+      const contractor = getContractor(agreement.contractor_id);
+      createReminder(
+        agreement.worker_id,
+        `Deliver ${agreement.quantity} ${agreement.item} to ${contractor?.name ?? "contractor"} by ${normalized.slice(0, 10)}.`,
+        normalized,
+        id
+      );
+    }
+    return getAgreement(id)!;
+  });
+  return run();
 }
 
 export function aggregateOutstanding(workerId: string) {
@@ -148,6 +170,7 @@ export function createAgreement(input: {
   const id = newId();
   const shareToken = newToken();
   const totalValuePaise = Math.round(input.quantity * input.unitRatePaise);
+  if (!Number.isSafeInteger(totalValuePaise) || totalValuePaise > MAX_MONEY_PAISE) throw new Error("amount_overflow");
 
   const run = db.transaction(() => {
     db.prepare(
@@ -179,14 +202,17 @@ export function acknowledgeAgreement(shareToken: string): Agreement {
 
 export function suggestCorrection(input: { agreementId: string; suggestedBy: "worker" | "contractor"; field: string; oldValue: string; newValue: string; reason?: string }) {
   const db = getDb();
+  const field = input.field as CorrectionField;
+  // Reject bad values at the point of proposal so they never enter the ledger.
+  const newValue = String(normalizeCorrectionValue(field, input.newValue));
   const id = newId();
   db.prepare(
     "INSERT INTO corrections (id, agreement_id, suggested_by, field, old_value, new_value, reason) VALUES (?, ?, ?, ?, ?, ?, ?)"
-  ).run(id, input.agreementId, input.suggestedBy, input.field, input.oldValue, input.newValue, input.reason ?? null);
-  logEvent(input.agreementId, "correction_suggested", input.suggestedBy, { field: input.field, oldValue: input.oldValue, newValue: input.newValue, reason: input.reason });
+  ).run(id, input.agreementId, input.suggestedBy, field, input.oldValue, newValue, input.reason ?? null);
+  logEvent(input.agreementId, "correction_suggested", input.suggestedBy, { field, oldValue: input.oldValue, newValue, reason: input.reason });
   const agreement = getAgreement(input.agreementId);
   if (agreement) {
-    createNotification(agreement.worker_id, "correction_suggested", `A correction was suggested: ${input.field} ${input.oldValue} → ${input.newValue}.`, agreement.id);
+    createNotification(agreement.worker_id, "correction_suggested", `A correction was suggested: ${field} ${input.oldValue} → ${newValue}.`, agreement.id);
   }
   return db.prepare("SELECT * FROM corrections WHERE id = ?").get(id);
 }
@@ -200,28 +226,34 @@ export function getCorrection(id: string) {
 export function resolveCorrection(correctionId: string, apply: boolean, resolvedBy: "worker" | "contractor") {
   const db = getDb();
   const correction = db.prepare("SELECT * FROM corrections WHERE id = ?").get(correctionId) as
-    | { id: string; agreement_id: string; field: string; old_value: string; new_value: string }
+    | { id: string; agreement_id: string; field: CorrectionField; old_value: string; new_value: string; status: string }
     | undefined;
   if (!correction) throw new Error("not_found");
+  if (correction.status !== "pending") throw new Error("correction_not_pending");
 
   const run = db.transaction(() => {
-    db.prepare("UPDATE corrections SET status = ?, resolved_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?").run(
-      apply ? "applied" : "rejected",
-      correctionId
-    );
+    // Conditional update makes a double-tap/replay a no-op rather than
+    // applying the same correction (e.g. a quantity change) twice.
+    const updated = db
+      .prepare("UPDATE corrections SET status = ?, resolved_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ? AND status = 'pending'")
+      .run(apply ? "applied" : "rejected", correctionId);
+    if (updated.changes === 0) throw new Error("correction_not_pending");
+
     if (apply) {
-      const column = { item: "item", quantity: "quantity", unit_rate_paise: "unit_rate_paise" }[correction.field];
-      if (column) {
-        const value = column === "item" ? correction.new_value : Number(correction.new_value);
-        db.prepare(`UPDATE agreements SET ${column} = ? WHERE id = ?`).run(value, correction.agreement_id);
-        if (column !== "item") {
-          const agreement = getAgreement(correction.agreement_id)!;
-          db.prepare("UPDATE agreements SET total_value_paise = ? WHERE id = ?").run(
-            Math.round(agreement.quantity * agreement.unit_rate_paise),
-            correction.agreement_id
-          );
-        }
-      }
+      const column = { item: "item", quantity: "quantity", unit_rate_paise: "unit_rate_paise" } as const;
+      const columnName = column[correction.field];
+      if (!columnName) throw new Error("invalid_correction_value");
+      // Legacy rows may predate validation; never coerce garbage into an
+      // INTEGER column, and never overwrite a value that has since changed.
+      const value = normalizeCorrectionValue(correction.field, correction.new_value);
+      const agreement = getAgreement(correction.agreement_id);
+      if (!agreement) throw new Error("not_found");
+      if (String(agreement[columnName]) !== String(correction.old_value)) throw new Error("stale_correction");
+      db.prepare(`UPDATE agreements SET ${columnName} = ? WHERE id = ?`).run(value, correction.agreement_id);
+      const refreshed = getAgreement(correction.agreement_id)!;
+      const totalValuePaise = Math.round(refreshed.quantity * refreshed.unit_rate_paise);
+      if (!Number.isSafeInteger(totalValuePaise)) throw new Error("amount_overflow");
+      db.prepare("UPDATE agreements SET total_value_paise = ? WHERE id = ?").run(totalValuePaise, correction.agreement_id);
     }
     logEvent(correction.agreement_id, apply ? "correction_applied" : "correction_rejected", resolvedBy, { field: correction.field, newValue: correction.new_value });
   });
@@ -235,8 +267,22 @@ export function resolveCorrection(correctionId: string, apply: boolean, resolved
  * suggest-then-apply pipeline so the original value is preserved in the
  * Work Fingerprint either way. */
 export function selfCorrect(agreementId: string, field: "item" | "quantity" | "unit_rate_paise", newValue: string): Agreement {
+  const db = getDb();
   const agreement = getAgreement(agreementId);
   if (!agreement) throw new Error("not_found");
+  // The worker owns this entry, but once the other party has disputed a term
+  // an immediate unilateral fix would hide the disagreement. Use the
+  // reviewable correction flow instead. Acknowledgment alone is allowed:
+  // self-corrections stay append-only in the Work Fingerprint.
+  const otherPartyEngaged = db
+    .prepare(
+      `SELECT
+        (SELECT COUNT(*) FROM rate_claims WHERE agreement_id = ? AND status = 'open')
+        + (SELECT COUNT(*) FROM payment_claims WHERE agreement_id = ? AND status = 'open')
+        + (SELECT COUNT(*) FROM corrections WHERE agreement_id = ? AND suggested_by = 'contractor' AND status = 'pending') AS c`
+    )
+    .get(agreementId, agreementId, agreementId) as { c: number };
+  if (agreement.status === "disputed" || otherPartyEngaged.c > 0) throw new Error("agreement_locked");
   const oldValue = String(agreement[field as keyof Agreement] ?? "");
   const correction = suggestCorrection({ agreementId, suggestedBy: "worker", field, oldValue, newValue }) as { id: string };
   resolveCorrection(correction.id, true, "worker");
@@ -245,18 +291,22 @@ export function selfCorrect(agreementId: string, field: "item" | "quantity" | "u
 
 export function recordDelivery(input: { agreementId: string; quantity: number; note?: string | null; actor: "worker" | "contractor" }) {
   const db = getDb();
-  const agreement = getAgreement(input.agreementId);
-  if (!agreement) throw new Error("not_found");
   const id = newId();
 
   const run = db.transaction(() => {
-    db.prepare("INSERT INTO deliveries (id, agreement_id, quantity, note) VALUES (?, ?, ?, ?)").run(id, input.agreementId, input.quantity, input.note ?? null);
+    // Re-read inside the transaction: two simultaneous deliveries must not
+    // both start from the same stale delivered_quantity, and neither may
+    // push the timeline past the agreed quantity.
+    const agreement = getAgreement(input.agreementId);
+    if (!agreement) throw new Error("not_found");
     const newDelivered = agreement.delivered_quantity + input.quantity;
+    if (!Number.isSafeInteger(newDelivered) || newDelivered > agreement.quantity) throw new Error("quantity_exceeded");
+    db.prepare("INSERT INTO deliveries (id, agreement_id, quantity, note) VALUES (?, ?, ?, ?)").run(id, input.agreementId, input.quantity, input.note ?? null);
     db.prepare("UPDATE agreements SET delivered_quantity = ? WHERE id = ?").run(newDelivered, input.agreementId);
     logEvent(input.agreementId, "delivery", input.actor, { quantity: input.quantity, totalDelivered: newDelivered, note: input.note });
+    return getAgreement(input.agreementId)!;
   });
-  run();
-  return getAgreement(input.agreementId)!;
+  return run();
 }
 
 /** Soft duplicate-transaction detection: flags (does not block) a payment
@@ -281,6 +331,9 @@ export function recordPayment(input: {
   recordedBy: "worker" | "contractor";
 }): Payment {
   const db = getDb();
+  if (!Number.isSafeInteger(input.amountPaise) || input.amountPaise <= 0 || input.amountPaise > MAX_MONEY_PAISE) {
+    throw new Error("invalid_amount");
+  }
   const agreement = getAgreement(input.agreementId);
   if (!agreement) throw new Error("not_found");
   const id = newId();
@@ -303,10 +356,18 @@ export function recordPayment(input: {
 
 export function acknowledgePayment(paymentId: string, actor: "worker" | "contractor"): Payment {
   const db = getDb();
-  db.prepare("UPDATE payments SET status = 'mutually_acknowledged', acknowledged_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?").run(paymentId);
-  const payment = db.prepare("SELECT * FROM payments WHERE id = ?").get(paymentId) as Payment;
-  logEvent(payment.agreement_id, "payment_acknowledged", actor, { paymentId, amountPaise: payment.amount_paise });
-  return payment;
+  const run = db.transaction(() => {
+    const before = getPayment(paymentId);
+    if (!before) throw new Error("not_found");
+    const updated = db
+      .prepare("UPDATE payments SET status = 'mutually_acknowledged', acknowledged_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ? AND status = 'worker_recorded'")
+      .run(paymentId);
+    const payment = getPayment(paymentId)!;
+    // Replaying an acknowledgment must not add another ledger event.
+    if (updated.changes > 0) logEvent(payment.agreement_id, "payment_acknowledged", actor, { paymentId, amountPaise: payment.amount_paise });
+    return payment;
+  });
+  return run();
 }
 
 export function getPayment(id: string): Payment | undefined {
@@ -317,12 +378,16 @@ export function listPayments(agreementId: string): Payment[] {
   return getDb().prepare("SELECT * FROM payments WHERE agreement_id = ? ORDER BY created_at ASC").all(agreementId) as Payment[];
 }
 
-export function getPaymentByReceiptToken(token: string): (Payment & { agreement: Agreement }) | null {
-  const payment = getDb().prepare("SELECT * FROM payments WHERE receipt_token = ?").get(token) as Payment | undefined;
+export function getPaymentByReceiptToken(token: string): ReceiptView | null {
+  const payment = getDb()
+    .prepare(
+      "SELECT id, agreement_id, amount_paise, method, kind, status, recorded_by, created_at, acknowledged_at FROM payments WHERE receipt_token = ?"
+    )
+    .get(token) as ReceiptView["payment"] | undefined;
   if (!payment) return null;
   const agreement = getAgreement(payment.agreement_id);
   if (!agreement) return null;
-  return { ...payment, agreement };
+  return { payment, item: agreement.item };
 }
 
 export function totalPaidPaise(agreementId: string): number {
@@ -406,16 +471,28 @@ export function getPaymentClaim(id: string) {
   return getDb().prepare("SELECT * FROM payment_claims WHERE id = ?").get(id) as { id: string; agreement_id: string } | undefined;
 }
 
-export function resolveRateClaim(id: string) {
+export function resolveRateClaim(id: string): boolean {
   const db = getDb();
-  const claim = getRateClaim(id);
-  db.prepare("UPDATE rate_claims SET status = 'reconciled', resolved_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?").run(id);
-  if (claim) logEvent(claim.agreement_id, "rate_dispute_resolved", "worker", { claimId: id });
+  const run = db.transaction(() => {
+    const claim = getRateClaim(id);
+    const updated = db
+      .prepare("UPDATE rate_claims SET status = 'reconciled', resolved_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ? AND status = 'open'")
+      .run(id);
+    if (updated.changes > 0 && claim) logEvent(claim.agreement_id, "rate_dispute_resolved", "worker", { claimId: id });
+    return updated.changes > 0;
+  });
+  return run();
 }
 
-export function resolvePaymentClaim(id: string) {
+export function resolvePaymentClaim(id: string): boolean {
   const db = getDb();
-  const claim = getPaymentClaim(id);
-  db.prepare("UPDATE payment_claims SET status = 'reconciled', resolved_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?").run(id);
-  if (claim) logEvent(claim.agreement_id, "payment_dispute_resolved", "worker", { claimId: id });
+  const run = db.transaction(() => {
+    const claim = getPaymentClaim(id);
+    const updated = db
+      .prepare("UPDATE payment_claims SET status = 'reconciled', resolved_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ? AND status = 'open'")
+      .run(id);
+    if (updated.changes > 0 && claim) logEvent(claim.agreement_id, "payment_dispute_resolved", "worker", { claimId: id });
+    return updated.changes > 0;
+  });
+  return run();
 }
