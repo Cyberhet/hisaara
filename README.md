@@ -105,7 +105,7 @@ built, ⬜ not built.
 | 4 | Payment management (partial/advance, requests, UPI QR, cash ack) | ✅ | `src/app/money/[id]/page.tsx`, `src/lib/upi.ts`, `src/components/QrCode.tsx` |
 | 5 | Digital receipts (shareable, downloadable-via-link, verification QR, status tiers) | 🟡 | `src/app/receipts/[token]/page.tsx`. Worker-recorded and mutually-acknowledged tiers are real; `provider_verified` exists as a schema value but nothing currently sets it — no payment-provider webhook was built (correctly out of scope: spec forbids treating a QR scan/click as proof of payment) |
 | 6 | WhatsApp (real prefilled links, not simulated) | ✅ | `src/lib/whatsapp.ts`, wired into `/work/[id]` and `/money/[id]` — real `wa.me` links, user taps Send themselves |
-| 7 | Notifications (persistent center, ack/payment/dispute alerts) | ✅ | `src/lib/repo/notifications.ts`, `/notifications` page; voice-created reminders appear on `/more` with a Done action (`test/e2e/voice-extensions.spec.ts`). Delivery-deadline reminders still need a deadline field. |
+| 7 | Notifications (persistent center, ack/payment/dispute alerts) | ✅ | `src/lib/repo/notifications.ts`, `/notifications` page; voice-created and deadline-linked reminders on `/more` with a Done action (`test/e2e/voice-extensions.spec.ts`). |
 | 8 | Promise Drift Detector | ✅ | `src/lib/drift.ts:rateDiscrepancyPaise`, `/disputes` page, `test/unit/demo-math.test.ts` (exact ₹120 case), e2e step 5 |
 | 9 | Hisaab Milao | ✅ | `src/lib/drift.ts:paymentDiscrepancyPaise`, `/disputes` page, exact ₹100 case tested, e2e step 6 |
 | 10 | Expense management (voice-recorded, categories, history, insights) | ✅ | `src/lib/repo/expenses.ts`, `/expenses` page, voice `expense` intent, e2e step 8 |
@@ -113,14 +113,14 @@ built, ⬜ not built.
 | 12 | True Earnings | ✅ | `src/lib/insights.ts:trueEarnings`, `/insights` page, exact ₹71.25/hr case in `test/unit/demo-math.test.ts` and e2e |
 | 13 | Fair Rate Calculator (both profitability estimate and target-rate modes) | ✅ | `src/lib/insights.ts:estimateProfitability` / `requiredPieceRatePaise`, both modes on `/insights` |
 | 14 | Receipt OCR | ⬜ | Not attempted — scoped out under deadline rather than shipped half-working |
-| 15 | WhatsApp import (paste message → proposal) | ⬜ | Not built |
-| 16 | Work management (delivery progress, deadlines, contractor summaries, pending tasks) | 🟡 | Delivery progress, per-agreement outstanding, and spoken "what work is pending" answers are real; no deadline field or contractor-rollup view yet |
+| 15 | WhatsApp import (paste message → proposal) | ✅ | Paste box on `/speak` strips the export prefix and feeds the same confirmable proposal flow; `test/e2e/voice-extensions.spec.ts` pastes a real-format message and creates the agreement |
+| 16 | Work management (delivery progress, deadlines, contractor summaries, pending tasks) | ✅ | `/work` shows delivery progress, due dates, per-contractor totals/outstanding and a deadline form that creates a linked reminder; spoken pending-work answers come from real data |
 | 17 | Financial voice assistant | 🟡 | Answers outstanding/earnings/spend/pending-work and named-contractor balance questions from real stored data, spoken via TTS; still rule-based, not arbitrary natural language |
 
 | Hackathon requirement | Status | Evidence |
 |---|---|---|
 | Public GitHub repository | ⬜ | Not pushed anywhere yet — pending explicit authorization (publishing publicly is an irreversible, visible action this project's own instructions require asking about first) |
-| ≥300 lines of original code | ✅ | ~4,400 lines across `src/` (app + lib), ~230 lines of tests, 32 API routes, 16 pages — `find src -name "*.ts*" \| xargs wc -l` |
+| ≥300 lines of original code | ✅ | ~5,200 lines across `src/` (app + lib), ~435 lines of tests, 33 API routes, 16 pages — `find src -name "*.ts*" \| xargs wc -l` |
 | Dockerfile + docker-compose.yml | ✅ | `Dockerfile`, `docker-compose.yml` |
 | `docker compose up` starts the app | ✅ | Verified manually: container boots, full demo sequence reproduced via the exposed port, data persists across a container restart via the named volume |
 | Exposes the actual port | ✅ | `3000:3000` in `docker-compose.yml` |

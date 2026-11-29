@@ -22,15 +22,15 @@ Last updated: 2026-11-29
 - All pages: onboarding, home, work, work/[id], speak, money, money/[id],
   share/[token], receipts/[token], disputes, expenses, insights, savings,
   notifications, more (incl. reminders list with Done action), design system,
-  animated mic with typed fallback.
+  animated mic with typed fallback. `/work` has per-contractor totals and a
+  deadline form that creates a linked reminder; `/speak` has WhatsApp
+  paste-import. `agreements.due_at` migrates existing DBs in place.
 - Docker: multi-stage image, named volume, no required env vars.
-- Tests: `npm test` 19 unit, `npm run test:e2e` 4 Playwright tests (full demo
-  + voice extensions), `tsc --noEmit`, `eslint`, `npm run build` all green.
+- Tests: `npm test` 19 unit, `npm run test:e2e` 6 Playwright tests (full demo
+  + voice/WhatsApp/deadline extensions), `tsc --noEmit`, `eslint`,
+  `npm run build` all green. Schema migration verified against an old DB.
 
 ## Known gaps (honest)
-- No deadline field on agreements; reminders are free-form. No contractor
-  rollup view on `/work`.
-- No WhatsApp paste-import UI (parser already handles pasted text via Speak).
 - Gujarati coverage is a small keyword set; no Receipt OCR; no provider
   verification webhook; no background push/offline speech (P2).
 - GitHub push, pitch deck, demo video need the user's input/authorization.

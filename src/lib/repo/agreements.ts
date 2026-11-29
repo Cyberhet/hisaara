@@ -2,6 +2,7 @@ import { getDb } from "@/lib/db";
 import { newId, newToken } from "@/lib/ids";
 import { findOrCreateContractor, getContractor } from "@/lib/repo/contractors";
 import { createNotification } from "@/lib/repo/notifications";
+import { createReminder } from "@/lib/repo/reminders";
 import { earnedPaise, outstandingPaise, paymentDiscrepancyPaise, rateDiscrepancyPaise } from "@/lib/drift";
 
 export interface Agreement {
@@ -15,6 +16,7 @@ export interface Agreement {
   delivered_quantity: number;
   status: "pending_acknowledgment" | "acknowledged" | "disputed";
   share_token: string;
+  due_at: string | null;
   created_at: string;
   acknowledged_at: string | null;
 }
@@ -97,6 +99,27 @@ export function findAgreementByContractorName(workerId: string, name: string): A
 export function getMostRecentAgreement(workerId: string): Agreement | null {
   const agreements = listAgreementsForWorker(workerId);
   return agreements[0] ?? null;
+}
+
+/** Sets a delivery deadline and, the first time, a linked reminder. The
+ * deadline is only ever set by the worker — never inferred from voice of
+ * the other party. */
+export function setAgreementDeadline(id: string, dueAt: string): Agreement {
+  const agreement = getAgreement(id);
+  if (!agreement) throw new Error("not_found");
+  const firstDeadline = agreement.due_at === null;
+  getDb().prepare("UPDATE agreements SET due_at = ? WHERE id = ?").run(dueAt, id);
+  logEvent(id, "deadline_set", "worker", { dueAt });
+  if (firstDeadline) {
+    const contractor = getContractor(agreement.contractor_id);
+    createReminder(
+      agreement.worker_id,
+      `Deliver ${agreement.quantity} ${agreement.item} to ${contractor?.name ?? "contractor"} by ${dueAt.slice(0, 10)}.`,
+      dueAt,
+      id
+    );
+  }
+  return getAgreement(id)!;
 }
 
 export function aggregateOutstanding(workerId: string) {

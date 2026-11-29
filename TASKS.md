@@ -18,10 +18,11 @@ Priorities per hackathon spec: P0 must be complete+tested before P1/P2.
       self-correction, savings/reminder/payment-request intents, spoken
       earnings/expense/pending/contractor answers, duplicate-payment warning.
 - [x] Reminder repo/API + list/Done UI on `/more`.
-- [x] Unit tests (19) and e2e (4) covering the new voice flows.
-- [ ] Deadline field on agreements + deadline reminders on `/work`.
-- [ ] Contractor summary rollup on `/work`.
-- [ ] WhatsApp paste-import UI (parser already handles pasted text in Speak).
+- [x] WhatsApp paste-import UI on `/speak` (prefix stripping + same proposal flow).
+- [x] `agreements.due_at` with in-place DB migration + deadline form and
+      linked reminders on `/work`.
+- [x] Contractor summary rollup on `/work`.
+- [x] Unit tests (19) and e2e (6) covering all new flows.
 - [ ] More Gujarati voice keywords.
 - [ ] Receipt OCR (feasibility check first — may stay out of scope honestly).
 

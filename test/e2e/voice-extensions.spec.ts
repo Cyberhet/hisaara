@@ -36,6 +36,25 @@ test("spoken clarification completes an incomplete order", async ({ page }) => {
   expect(agreements[0]).toMatchObject({ item: "kurte", quantity: 40, unit_rate_paise: 1800, total_value_paise: 72000 });
 });
 
+test("pasted WhatsApp messages become confirmable proposals", async ({ page }) => {
+  await onboard(page);
+  await page.goto("/speak");
+  await page.getByText("Paste a WhatsApp message").click();
+  await page.getByLabel("WhatsApp message").fill("[29/11, 5:12 PM] Rafiq: Rafiq ne 40 kurte diye 18 rupaye ek ka");
+  await Promise.all([
+    page.waitForResponse((res) => res.request().method() === "POST" && res.url().endsWith("/api/voice/parse") && res.ok()),
+    page.getByRole("button", { name: "Import" }).click(),
+  ]);
+  await expect(page.getByText("₹720", { exact: false }).first()).toBeVisible();
+  await Promise.all([
+    page.waitForResponse((res) => res.request().method() === "POST" && res.url().endsWith("/api/agreements") && res.ok()),
+    page.getByRole("button", { name: "Create agreement" }).click(),
+  ]);
+  const { agreements } = await (await page.request.get("/api/agreements")).json();
+  expect(agreements).toHaveLength(1);
+  expect(agreements[0].contractor?.name ?? agreements[0].contractor_name).toBeTruthy();
+});
+
 test("self-correction preserves the original and named queries resolve", async ({ page }) => {
   await onboard(page);
   const created = await page.request.post("/api/agreements", {
@@ -66,6 +85,34 @@ test("self-correction preserves the original and named queries resolve", async (
   });
   await speak(page, "Rafiq ka kitna bakaya hai?");
   await expect(page.getByText(/Rafiq owes you ₹/)).toBeVisible();
+});
+
+test("contractor rollup and delivery deadlines work from /work", async ({ page }) => {
+  await onboard(page);
+  const created = await page.request.post("/api/agreements", {
+    data: { contractorName: "Rafiq", item: "kurte", quantity: 40, unitRatePaise: 1800 },
+  });
+  const { agreement } = await created.json();
+  await page.request.post("/api/agreements", {
+    data: { contractorName: "Sameer", item: "saree", quantity: 20, unitRatePaise: 5000 },
+  });
+
+  await page.goto("/work");
+  await expect(page.getByText("By contractor")).toBeVisible();
+  await expect(page.getByText(/₹720 total/)).toBeVisible();
+  await expect(page.getByText(/₹1,000 total/)).toBeVisible();
+
+  const due = "2026-12-31";
+  await page.getByLabel("Agreement for deadline").selectOption(agreement.id);
+  await page.getByLabel("Deadline date").fill(due);
+  await Promise.all([
+    page.waitForResponse((res) => res.request().method() === "POST" && res.url().endsWith("/deadline") && res.ok()),
+    page.getByRole("button", { name: "Set deadline" }).click(),
+  ]);
+  await expect(page.getByText(`Due ${due}`)).toBeVisible();
+
+  await page.goto("/more");
+  await expect(page.getByText(/Deliver 40 kurte to Rafiq/)).toBeVisible();
 });
 
 test("voice-created reminders and duplicate-payment warnings work through the API", async ({ page }) => {

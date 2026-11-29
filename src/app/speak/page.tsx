@@ -44,6 +44,7 @@ export default function SpeakPage() {
   // scratch, which is what lets an incomplete order be completed over two
   // turns ("Rafiq ne 40 kurte diye" → "what's the rate?" → "18 rupaye").
   const [pendingClarification, setPendingClarification] = useState<{ field: "unitRatePaise"; partial: { contractorName: string; item: string; quantity: number } } | null>(null);
+  const [importText, setImportText] = useState("");
 
   useEffect(() => {
     api<{ worker: { language: string } | null }>("/api/session").then((r) => {
@@ -149,6 +150,33 @@ export default function SpeakPage() {
       <div className="mt-6 rounded-3xl bg-sage/60 px-5 py-8">
         <VoiceMic language={language} onFinalTranscript={handleTranscript} />
       </div>
+
+      <details className="mx-5 mt-4 rounded-2xl border border-ink/10 px-4 py-3">
+        <summary className="cursor-pointer text-sm font-medium text-ink">Paste a WhatsApp message</summary>
+        <p className="mt-1 text-xs text-ink-soft">Turn a contractor&apos;s message into the same confirmable proposal.</p>
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+          <textarea
+            aria-label="WhatsApp message"
+            value={importText}
+            onChange={(e) => setImportText(e.target.value)}
+            rows={3}
+            placeholder="[29/11, 5:12 PM] Rafiq: 40 kurte diye, 18 rupaye ek ka"
+            className="w-full rounded-xl border border-ink/15 bg-ivory px-3 py-2 text-sm text-ink"
+          />
+          <Button
+            disabled={!importText.trim()}
+            onClick={async () => {
+              // Strip the WhatsApp export prefix so the parser sees only the
+              // spoken message, then reuse the exact same proposal flow.
+              const text = importText.replace(/^\[[^\]]+\]\s*[^:]+:\s*/, "").trim();
+              setImportText("");
+              await handleTranscript(text);
+            }}
+          >
+            Import
+          </Button>
+        </div>
+      </details>
 
       <div className="space-y-3 px-5 py-6">
         {lastTranscript && <p className="text-xs text-ink-soft">Heard: &ldquo;{lastTranscript}&rdquo;</p>}

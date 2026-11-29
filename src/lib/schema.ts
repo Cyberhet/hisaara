@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS agreements (
   delivered_quantity INTEGER NOT NULL DEFAULT 0,
   status TEXT NOT NULL DEFAULT 'pending_acknowledgment',
   share_token TEXT NOT NULL UNIQUE,
+  due_at TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   acknowledged_at TEXT
 );

@@ -98,6 +98,10 @@ export const fairRateTargetSchema = z.object({
   expectedExpensesPaise: z.number().int().nonnegative().default(0),
 });
 
+export const deadlineSchema = z.object({
+  dueAt: z.string().refine((s) => !Number.isNaN(Date.parse(s)), "Invalid date"),
+});
+
 export const reminderSchema = z.object({
   message: z.string().trim().min(1).max(240),
   dueAt: z.string(),

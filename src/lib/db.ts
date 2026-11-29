@@ -16,6 +16,10 @@ function createConnection(): Database.Database {
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
   db.exec(SCHEMA_SQL);
+  // Existing databases predate deadlines — add the column in place so dev
+  // data and the Docker volume survive upgrades without a destructive reset.
+  const columns = db.pragma("table_info(agreements)") as { name: string }[];
+  if (!columns.some((c) => c.name === "due_at")) db.exec("ALTER TABLE agreements ADD COLUMN due_at TEXT");
   return db;
 }
 
