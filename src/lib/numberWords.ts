@@ -14,25 +14,34 @@ const WORDS: Record<string, number> = {
   be: 2, trann: 3,
 };
 
+const GUJARATI_DIGITS = "૦૧૨૩૪૫૬૭૮૯";
+
+/** Gujarati digits are one UTF-16 unit each, so normalizing them keeps the
+ * character offsets used by the parser intact. */
+function normalizeDigits(text: string): string {
+  return text.replace(/[૦-૯]/g, (d) => String(GUJARATI_DIGITS.indexOf(d)));
+}
+
 export function wordToNumber(word: string): number | null {
-  const w = word.trim().toLowerCase();
+  const w = normalizeDigits(word.trim().toLowerCase());
   if (/^\d+(\.\d+)?$/.test(w)) return parseFloat(w);
   return w in WORDS ? WORDS[w] : null;
 }
 
 /** Finds the first number (digit or word) in a clause, returning value + matched span. */
 export function extractFirstNumber(text: string): { value: number; index: number; length: number } | null {
-  const digitMatch = text.match(/\d+(\.\d+)?/);
+  const normalized = normalizeDigits(text);
+  const digitMatch = normalized.match(/\d+(\.\d+)?/);
   if (digitMatch && digitMatch.index !== undefined) {
     return { value: parseFloat(digitMatch[0]), index: digitMatch.index, length: digitMatch[0].length };
   }
-  const tokens = text.split(/\s+/);
+  const tokens = normalized.split(/\s+/);
   let cursor = 0;
   for (const token of tokens) {
     const clean = token.replace(/[^a-zA-Z]/g, "");
     const n = wordToNumber(clean);
     if (n !== null) {
-      const index = text.indexOf(token, cursor);
+      const index = normalized.indexOf(token, cursor);
       return { value: n, index, length: token.length };
     }
     cursor += token.length + 1;

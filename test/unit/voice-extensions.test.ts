@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { parseUtterance } from "@/lib/parser";
+import { extractFirstNumber } from "@/lib/numberWords";
 
 describe("voice extensions — context, clarification, queries", () => {
   it("pairs each order in a multi-order utterance with its own rate", () => {
@@ -38,6 +39,17 @@ describe("voice extensions — context, clarification, queries", () => {
     expect(parseUtterance("Kharcha kitna hua?")[0]).toMatchObject({ type: "expense_query", category: null });
     expect(parseUtterance("Kaam kya baki hai?")[0].type).toBe("pending_work_query");
     expect(parseUtterance("Rafiq ka kitna bakaya hai?")[0]).toMatchObject({ type: "contractor_query", contractorName: "Rafiq" });
+  });
+
+  it("handles basic Gujarati (romanized, script keywords and digits)", () => {
+    expect(parseUtterance("Rafik ne 40 kurte aapya, 18 rupiya ek ka")[0]).toMatchObject({
+      type: "create_agreement",
+      contractorName: "Rafik",
+      totalPaise: 72000,
+    });
+    expect(parseUtterance("બાકી કેટલું?")[0].type).toBe("balance_query");
+    expect(parseUtterance("60 rupiya ખર્ચ")[0]).toMatchObject({ type: "expense", amountPaise: 6000 });
+    expect(extractFirstNumber("૪૦ kurte")?.value).toBe(40);
   });
 
   it("parses savings goals and reminders from speech", () => {

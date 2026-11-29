@@ -26,7 +26,7 @@ Last updated: 2026-11-29
   deadline form that creates a linked reminder; `/speak` has WhatsApp
   paste-import. `agreements.due_at` migrates existing DBs in place.
 - Docker: multi-stage image, named volume, no required env vars.
-- Tests: `npm test` 19 unit, `npm run test:e2e` 6 Playwright tests (full demo
+- Tests: `npm test` 20 unit, `npm run test:e2e` 6 Playwright tests (full demo
   + voice/WhatsApp/deadline extensions), `tsc --noEmit`, `eslint`,
   `npm run build` all green. Schema migration verified against an old DB.
 

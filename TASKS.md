@@ -23,7 +23,8 @@ Priorities per hackathon spec: P0 must be complete+tested before P1/P2.
       linked reminders on `/work`.
 - [x] Contractor summary rollup on `/work`.
 - [x] Unit tests (19) and e2e (6) covering all new flows.
-- [ ] More Gujarati voice keywords.
+- [x] Gujarati voice keywords (romanized orders + script keywords/digits);
+      full grammar remains out of scope.
 - [ ] Receipt OCR (feasibility check first — may stay out of scope honestly).
 
 ## P2 (explicitly lower priority per spec)

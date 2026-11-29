@@ -99,7 +99,7 @@ built, ⬜ not built.
 
 | # | Required feature | Status | Evidence |
 |---|---|---|---|
-| 1 | Voice engine (real mic, Hindi/Hinglish/English, Gujarati *where supported*, transcription, structured extraction, spoken confirmation, typed fallback) | 🟡 | `src/components/VoiceMic.tsx` (Web Speech API mic + TTS, typed fallback), `src/lib/parser.ts` + `test/unit/{parser,voice-extensions}.test.ts` (multi-order parsing, spoken clarification, self-correction, queries). Gujarati is a small keyword set; unrecognized free-form text is still surfaced for retyping rather than full dialogue. |
+| 1 | Voice engine (real mic, Hindi/Hinglish/English, Gujarati *where supported*, transcription, structured extraction, spoken confirmation, typed fallback) | 🟡 | `src/components/VoiceMic.tsx` (Web Speech API mic + TTS, typed fallback), `src/lib/parser.ts` + `test/unit/{parser,voice-extensions}.test.ts` (multi-order parsing, spoken clarification, self-correction, queries). basic Gujarati covers romanized orders, script keywords and digits (`test/unit/voice-extensions.test.ts`), not full grammar; unrecognized free-form text is surfaced for retyping rather than full dialogue. |
 | 2 | Living Promise (voice→agreement, shareable link, contractor ack/correct without install) | ✅ | `src/lib/repo/agreements.ts:createAgreement`, `src/app/share/[token]/page.tsx`, e2e test steps 2–3 |
 | 3 | Work Fingerprint (chronological history) | ✅ | `agreement_events` table, `src/components/Timeline.tsx`, `src/lib/eventText.ts` |
 | 4 | Payment management (partial/advance, requests, UPI QR, cash ack) | ✅ | `src/app/money/[id]/page.tsx`, `src/lib/upi.ts`, `src/components/QrCode.tsx` |

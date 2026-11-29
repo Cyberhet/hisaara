@@ -41,10 +41,10 @@ export type VoiceIntent =
   | { type: "payment_request"; contractorName: string | null; raw: string }
   | { type: "unrecognized"; raw: string };
 
-const RUPEE_WORD = /(rupa?y[ae]s?|rs\.?|rupee?s?|₹|rupiya)/i;
+const RUPEE_WORD = /(rupa?y[ae]s?|rs\.?|rupee?s?|₹|rupiya|રૂપિયા)/i;
 const GAVE_WORK = /(\bne\b.*\b(diy[ae]|de diy[ae])\b|\bdiy[ae]\b.*\bkaam\b|handed over|gave me work|aapya|આપ્યા)/i;
 const RATE_PER_UNIT = /(\bek\b\s*ka\b|\bper\s*(piece|unit)\b|\bprati\b|\beach\b|\bhar\s*ek\b)/i;
-const DELIVERED = /(de\s*diy[ae]|deliver(ed)?|complete[d]?|finish(ed)?|poora\s*kiya)/i;
+const DELIVERED = /(de\s*diy[ae]|deliver(ed)?|complete[d]?|finish(ed)?|poora\s*kiya|ડિલિવર)/i;
 // Payment can be phrased from either side of the exchange — "mile" (received)
 // or "diye/de diye" (gave) both describe the same money-changing-hands event.
 const RECEIVED = /(\bmil[ei]\b|\bmila\b|\breceived\b|\bpaid\b|malya|મળ્યા|\bde\s*diy[ae]\b|\bdiy[ae]\b)/i;
@@ -53,15 +53,15 @@ const EXPENSE_WORK = /(kaam\s*ka\s*kharcha|work\s*expense)/i;
 const EXPENSE_GROCERY = /(groceries?|grocery|saman|ration)/i;
 const EXPENSE_FOOD = /(khana|food|nashta)/i;
 const EXPENSE_TRANSPORT = /(transport|safar|kiraya|bus|auto)/i;
-const EXPENSE_GENERIC = /(kharch[ae]|expense|khareed)/i;
+const EXPENSE_GENERIC = /(kharch[ae]|expense|khareed|ખર્ચ)/i;
 const HOURS = /(ghant[ae]|hour|ghanta|કલાક)/i;
 const CORRECTION_WORD = /(\bgalat\b|\bwrong\b|\bmistake\b|\bsudhaar\b|\bcorrection\b|\bactually\b)/i;
-const PENDING_WORK_QUERY = /(kaam\s*(kya\s*)?baki|baki\s*kaam|pending\s*(work|kaam|orders?)|what.*pending\s*(work|order)|kitna\s*kaam\s*(baki|pending))/i;
-const EARNINGS_QUERY = /(kitna\s*kamaya|kamaya\s*hai|earnings?|kama\s*raha|how\s*much.*(earn|kamaya)|total\s*earned|earned\s*kitna)/i;
-const EXPENSE_QUERY = /(kharcha\s*kitna|kitna\s*kharch|how\s*much.*(spend|spent)|spending\s*kitna|expenses?\s*kitn[ae])/i;
-const BALANCE_QUERY = /(kitna\s*bakaya|outstanding|balance\s*kitna|kitne\s*paise|how\s*much\s*(is\s*)?(pending|outstanding|left)|bakaya\s*kitna)/i;
-const SAVINGS_GOAL = /(bachat|bachao|savings?\s*goal|save\s*(for|up|\d)|goal\s*banao|bachana\s*hai)/i;
-const REMINDER_WORD = /(yaad\s*dila|remind\s*me|reminder\s*laga|yaad\s*rakh)/i;
+const PENDING_WORK_QUERY = /(kaam\s*(kya\s*)?baki|baki\s*kaam|pending\s*(work|kaam|orders?)|what.*pending\s*(work|order)|kitna\s*kaam\s*(baki|pending)|કામ\s*બાકી)/i;
+const EARNINGS_QUERY = /(kitna\s*kamaya|kamaya\s*hai|earnings?|kama\s*raha|how\s*much.*(earn|kamaya)|total\s*earned|earned\s*kitna|કમાણી)/i;
+const EXPENSE_QUERY = /(kharcha\s*kitna|kitna\s*kharch|how\s*much.*(spend|spent)|spending\s*kitna|expenses?\s*kitn[ae]|ખર્ચ\s*કેટલો)/i;
+const BALANCE_QUERY = /(kitna\s*bakaya|outstanding|balance\s*kitna|kitne\s*paise|how\s*much\s*(is\s*)?(pending|outstanding|left)|bakaya\s*kitna|બાકી\s*કેટલું)/i;
+const SAVINGS_GOAL = /(bachat|bachao|savings?\s*goal|save\s*(for|up|\d)|goal\s*banao|bachana\s*hai|બચત)/i;
+const REMINDER_WORD = /(yaad\s*dila|remind\s*me|reminder\s*laga|yaad\s*rakh|રિમાઇન્ડર|યાદ\s*અપાવો)/i;
 const PAYMENT_REQUEST = /(payment\s*maango|paisa\s*maango|request\s*payment|payment\s*ka\s*request|maango\s*paisa)/i;
 const TODAY_WORD = /(\baaj\b|\btoday\b)/i;
 
